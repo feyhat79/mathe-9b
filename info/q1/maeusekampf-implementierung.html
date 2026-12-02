@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Implementierung: Klasse Maeusekampf | Informatik Q1</title>
+
+  <!-- Verbindliches zentrales Stylesheet (Schulheft-, Tafelbild- & Lernatelier-Stil) -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <!-- KaTeX für mathematische Formeln -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script>
+    function triggerKaTeX() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(triggerKaTeX, 30);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', triggerKaTeX);
+    } else {
+      triggerKaTeX();
+    }
+    window.addEventListener('load', triggerKaTeX);
+  </script>
+
+  <style>
+    /* Ergänzende Komponenten im Calibri-Heftstil (strikt ohne border-left-Balken) */
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.92em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 768px) {
+      .api-grid { grid-template-columns: 1fr; }
+    }
+
+    .api-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+
+    .api-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .api-card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .api-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+    }
+
+    .api-list {
+      list-style: none;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--ink-black);
+    }
+
+    .api-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .task-steps {
+      padding-left: 1.35rem;
+      margin: 0.75rem 0 1rem 0;
+    }
+
+    .task-steps li {
+      margin-bottom: 0.55rem;
+      line-height: 1.6;
+    }
+
+    .phase-badge {
+      margin-left: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+      padding: 2px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .bluej-check {
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 0.9rem 1.15rem;
+      margin: 1rem 0;
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .bluej-check strong {
+      color: var(--ink-blue);
+    }
+
+    /* Gestufte Tipp-Karten (interaktiv aufklappbar) */
+    .hint-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.9rem 1.1rem;
+      margin-top: 0.9rem;
+    }
+
+    .hint-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hint-box-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .hint-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hint {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 5px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      color: var(--ink-blue);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-hint:hover {
+      background: #eff6ff;
+      border-color: var(--ink-blue);
+    }
+
+    .btn-hint.open {
+      background: var(--ink-blue);
+      color: #ffffff;
+      border-color: var(--ink-blue);
+    }
+
+    .btn-hint-lvl2 {
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+
+    .btn-hint-lvl2:hover {
+      background: #f1f5f9;
+      border-color: #64748b;
+    }
+
+    .btn-hint-lvl2.open {
+      background: #334155;
+      color: #ffffff;
+      border-color: #334155;
+    }
+
+    .hint-content {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.8rem 1rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--ink-black);
+    }
+
+    .hint-content.visible {
+      display: block;
+    }
+
+    .hint-stage-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 1px 7px;
+      border-radius: 3px;
+      margin-right: 6px;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+    }
+
+    .hint-stage-tag.lvl2 {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    /* Fall-Übersicht (3 Spalten / Karten) */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1rem 0 1.25rem 0;
+    }
+    @media (max-width: 768px) {
+      .case-grid { grid-template-columns: 1fr; }
+    }
+
+    .case-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 1rem 1.1rem;
+    }
+
+    .case-card h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+      margin-bottom: 0.4rem;
+    }
+
+    .case-card p {
+      font-size: 0.94rem;
+      color: var(--ink-black);
+      line-height: 1.5;
+    }
+
+    /* Interaktive Checkliste */
+    .test-checklist {
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .test-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.6rem;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .test-item:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .test-item.checked {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .test-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: #047857;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 0.85rem;
+      padding: 0.65rem 1rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #047857;
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixierte Kapitel-Navigationsleiste im Tafel-Look -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht Q1</a>
+      <div class="presenter-title">
+        <span>Reihe 2: Abstrakte Datentypen</span>
+        <span class="presenter-tag">Q1 Informatik</span>
+      </div>
+    </div>
+    <div class="presenter-actions">
+      <a href="maeusekampf.html" class="presenter-tab-btn">1. Einstieg &amp; Simulation</a>
+      <a href="maeusekampf-implementierung.html" class="presenter-tab-btn active">2. Implementierung: Maeusekampf</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Deckblatt-Header -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Informatik Qualifikationsphase 1 (Q1) • Selbstständige Arbeitsphase</span>
+        <span>Projekt: BlueJ (<code>Maus</code>, <code>Box</code>, <code>Stapel</code>, <code>Schlange</code>)</span>
+      </div>
+      <h1>Der Mäusekampf: Eigenständige Implementierung in BlueJ</h1>
+      <p class="sheet-intro">
+        In eurem BlueJ-Projekt habt ihr die Klassen <code>Maus</code>, <code>Box</code>, <code>Stapel</code> und <code>Schlange</code> bereits umgesetzt. Heute programmiert ihr selbstständig die fehlende Steuerklasse <span class="highlighter">Maeusekampf</span>, die das komplette Röhrenduell von Professor Dr. Hastig steuert. Arbeite die vier Phasen der Reihe nach durch und decke die <strong>gestuften Hilfestufen</strong> erst dann auf, wenn du wirklich feststeckst.
+      </p>
+
+      <!-- Schnittstellen-Referenz -->
+      <div class="api-grid">
+        <div class="api-card">
+          <div class="api-card-head">
+            <span class="api-card-title">Maus</span>
+            <span class="api-tag">Objekt</span>
+          </div>
+          <ul class="api-list">
+            <li><code>new Maus(int n)</code> – Nummer &amp; Stärke (1 bis 1000)</li>
+            <li><code>int getNummer()</code></li>
+            <li><code>int getStaerke()</code></li>
+            <li><code>void drucken()</code></li>
+          </ul>
+        </div>
+        <div class="api-card">
+          <div class="api-card-head">
+            <span class="api-card-title">Schlange</span>
+            <span class="api-tag">FIFO</span>
+          </div>
+          <ul class="api-list">
+            <li><code>void enqueue(Object o)</code> – hinten einfügen</li>
+            <li><code>void dequeue()</code> – vorne entfernen</li>
+            <li><code>Object front()</code> – vorderstes lesen</li>
+            <li><code>boolean isEmpty()</code> – leer?</li>
+          </ul>
+        </div>
+        <div class="api-card">
+          <div class="api-card-head">
+            <span class="api-card-title">Stapel</span>
+            <span class="api-tag">LIFO</span>
+          </div>
+          <ul class="api-list">
+            <li><code>void push(Object o)</code> – oben ablegen</li>
+            <li><code>void pop()</code> – oberstes entfernen</li>
+            <li><code>Object peek()</code> – oberstes lesen</li>
+            <li><code>boolean isEmpty()</code> – leer?</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Übersichts-Skizze -->
+      <div class="svg-wrapper">
+        <svg viewBox="0 0 740 132" width="100%" height="auto" style="display:block; font-family:'Calibri','Segoe UI',Arial,sans-serif;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="web-arr-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#1e3a8a"/>
+            </marker>
+            <marker id="web-arr-g" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 8 5 L 0 9 z" fill="#047857"/>
+            </marker>
+          </defs>
+          <rect x="14" y="18" width="185" height="44" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="1.8"/>
+          <text x="106" y="37" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e3a8a">eingang (Schlange)</text>
+          <text x="106" y="53" text-anchor="middle" font-size="9.5" fill="#334155">vorn: front() • entfernen: dequeue()</text>
+
+          <path d="M 199 40 L 274 40" stroke="#1e3a8a" stroke-width="2" marker-end="url(#web-arr-b)"/>
+          <text x="237" y="33" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e3a8a">vonEingang-</text>
+          <text x="237" y="54" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e3a8a">NachKeller()</text>
+
+          <rect x="278" y="8" width="184" height="88" rx="5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
+          <text x="370" y="26" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#9a3412">keller (Stapel)</text>
+          <text x="370" y="42" text-anchor="middle" font-size="9.5" fill="#334155">oben: peek() • drauf: push()</text>
+          <text x="370" y="55" text-anchor="middle" font-size="9.5" fill="#334155">wegnehmen: pop()</text>
+          <rect x="292" y="64" width="156" height="22" rx="3" fill="#ffffff" stroke="#fdba74" stroke-width="1"/>
+          <text x="370" y="79" text-anchor="middle" font-size="9" font-weight="bold" fill="#9a3412">Duell: Eingang &gt; Keller?</text>
+
+          <path d="M 462 40 L 537 40" stroke="#047857" stroke-width="2" marker-end="url(#web-arr-g)"/>
+          <text x="500" y="33" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#047857">vonKeller-</text>
+          <text x="500" y="54" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#047857">NachAusgang()</text>
+
+          <rect x="541" y="18" width="185" height="44" rx="5" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+          <text x="633" y="37" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#047857">ausgang (Schlange)</text>
+          <text x="633" y="53" text-anchor="middle" font-size="9.5" fill="#334155">hinten anstellen: enqueue()</text>
+
+          <text x="14" y="112" font-size="9.2" fill="#475569">• Spielregel: Ist die vorderste Eingangsmaus stärker als die oberste Kellermaus, dringt sie in den Keller ein.</text>
+          <text x="14" y="126" font-size="9.2" fill="#475569">• Ist die Kellermaus stärker oder gleich stark (oder der Eingang leer), wandert die Kellermaus in den Ausgang.</text>
+        </svg>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         PHASE 1: GRUNDGERÜST, ATTRIBUTE & KONSTRUKTOR
+         ================================================================= -->
+    <section class="sheet-card">
+      <h2 class="task-title">
+        <span class="task-number">1</span>
+        <span>Grundgerüst, Attribute und Befüllen der Eingangsschlange</span>
+        <span class="phase-badge">Phase 1 • ca. 10 Min.</span>
+      </h2>
+      <p>
+        Lege in deinem BlueJ-Projekt eine neue Klasse <code>Maeusekampf</code> an und modelliere zunächst die drei Bereiche des Versuchsaufbaus:
+      </p>
+      <ol class="task-steps">
+        <li><strong>Attribute festlegen:</strong> Deklariere die drei benötigten Datenstrukturen <code>eingang</code>, <code>keller</code> und <code>ausgang</code> mit dem jeweils passenden Datentyp (<code>Schlange</code> bzw. <code>Stapel</code>).</li>
+        <li><strong>Konstruktor <code>public Maeusekampf(int n)</code>:</strong> Erzeuge im Konstruktor alle drei Datenstrukturen als neue, leere Objekte und rufe anschließend eine Hilfsmethode <code>eingangFuellen(n)</code> auf.</li>
+        <li><strong>Hilfsmethode <code>eingangFuellen(int n)</code>:</strong> Erzeuge mithilfe einer Schleife genau <code>n</code> neue <code>Maus</code>-Objekte mit den Nummern <code>1</code> bis <code>n</code> und reihe sie der Reihe nach in <code>eingang</code> ein.</li>
+      </ol>
+
+      <div class="bluej-check">
+        <strong>Zwischen-Check in BlueJ:</strong> Übersetze die Klasse und erzeuge ein Objekt <code>new Maeusekampf(4)</code>. Öffne per Rechtsklick den <em>Objektinspektor (Inspizieren)</em>: Zeigen <code>keller</code> und <code>ausgang</code> ein leeres Objekt (<code>oben = null</code> / <code>ende = null</code>), während in <code>eingang</code> vier verkettete Boxen liegen?
+      </div>
+
+      <!-- Gestufte Hilfestufe Phase 1 -->
+      <div class="hint-box">
+        <div class="hint-box-header">
+          <span class="hint-box-title">Hilfestufe zu Phase 1 (NullPointerException oder Zählschleife?)</span>
+          <div class="hint-btn-group">
+            <button class="btn-hint" onclick="toggleHint('h1-1', this)">Stufe 1: Denkanstoß</button>
+            <button class="btn-hint btn-hint-lvl2" onclick="toggleHint('h1-2', this)">Stufe 2: Konkreter Hinweis</button>
+          </div>
+        </div>
+        <div id="h1-1" class="hint-content">
+          <span class="hint-stage-tag">Stufe 1</span>
+          Prüfe zwei Dinge: (1) Hast du jedes Attribut im Konstruktor wirklich mit <code>new ...()</code> erzeugt, bevor <code>eingangFuellen(n)</code> aufgerufen wird? (2) Mit welcher Nummer soll die erste Maus beginnen, und wann endet deine <code>for</code>-Schleife?
+        </div>
+        <div id="h1-2" class="hint-content">
+          <span class="hint-stage-tag lvl2">Stufe 2</span>
+          Eine Deklaration wie <code>Schlange eingang;</code> legt nur den Namen an, noch kein Objekt (sonst droht beim ersten <code>enqueue</code> eine <code>NullPointerException</code>). Im Konstruktor müssen alle drei Attribute instanziiert werden (z. B. <code>eingang = new Schlange();</code>). In <code>eingangFuellen(int n)</code> läuft der Zähler von <code>1</code> bis einschließlich <code>n</code> (<code>i &lt;= n</code>) und erzeugt pro Durchlauf eine <code>new Maus(i)</code>, die per <code>eingang.enqueue(...)</code> eingereiht wird.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PHASE 2: BEWEGUNGS-BAUSTEINE
+         ================================================================= -->
+    <section class="sheet-card">
+      <h2 class="task-title">
+        <span class="task-number">2</span>
+        <span>Die beiden Bewegungs-Bausteine (Hilfsmethoden)</span>
+        <span class="phase-badge">Phase 2 • ca. 10 Min.</span>
+      </h2>
+      <p>
+        Bevor du den gesamten Kampf steuerst, zerlege das Problem in die beiden einzelnen Bewegungen, die eine Maus im Labor ausführen kann:
+      </p>
+      <ol class="task-steps">
+        <li><strong><code>void vonEingangNachKeller()</code>:</strong> Befördert die vorderste Maus aus <code>eingang</code> oben auf <code>keller</code>. <em>Wichtig:</em> Die Methode darf nur etwas tun, wenn <code>eingang</code> nicht leer ist!</li>
+        <li><strong><code>void vonKellerNachAusgang()</code>:</strong> Befördert die oberste Maus aus <code>keller</code> hinten in <code>ausgang</code> – ebenfalls nur, wenn <code>keller</code> nicht leer ist!</li>
+      </ol>
+
+      <!-- Denkfrage mit aufklappbarer Begründung -->
+      <div class="hint-box" style="background:#f8fbff; border-color:#bfdbfe;">
+        <div class="hint-box-header">
+          <span class="hint-box-title">Kurze Denkfrage: Warum ist die Reihenfolge der Befehle hier entscheidend?</span>
+          <div class="hint-btn-group">
+            <button class="btn-hint" onclick="toggleHint('q2-ans', this)">Antwort &amp; Erklärung aufdecken</button>
+          </div>
+        </div>
+        <div id="q2-ans" class="hint-content">
+          Wenn du zuerst <code>eingang.dequeue()</code> (oder <code>keller.pop()</code>) aufrufst, wird die vorderste bzw. oberste Maus sofort aus der Struktur entfernt. Beim anschließenden Aufruf von <code>front()</code> bzw. <code>peek()</code> bekommst du dann bereits die <em>nächste</em> Maus (oder <code>null</code>) – die erste Maus ist verloren! Deshalb gilt immer: <strong>Erst lesen und im Ziel ablegen, danach aus der Quelle entfernen.</strong>
+        </div>
+      </div>
+
+      <div class="bluej-check">
+        <strong>Zwischen-Check in BlueJ:</strong> Teste beide Methoden manuell am erzeugten <code>Maeusekampf</code>-Objekt. Wandert genau eine Maus von <code>eingang</code> nach <code>keller</code> und von dort weiter in <code>ausgang</code>? Bleibt alles stabil, wenn du <code>vonKellerNachAusgang()</code> auf einem leeren Keller aufrufst?
+      </div>
+
+      <!-- Gestufte Hilfestufe Phase 2 -->
+      <div class="hint-box">
+        <div class="hint-box-header">
+          <span class="hint-box-title">Hilfestufe zu Phase 2 (Schnittstellen-Kombination)</span>
+          <div class="hint-btn-group">
+            <button class="btn-hint" onclick="toggleHint('h2-1', this)">Stufe 1: Denkanstoß</button>
+            <button class="btn-hint btn-hint-lvl2" onclick="toggleHint('h2-2', this)">Stufe 2: Konkreter Hinweis</button>
+          </div>
+        </div>
+        <div id="h2-1" class="hint-content">
+          <span class="hint-stage-tag">Stufe 1</span>
+          Schau oben in die Schnittstellen-Karten: Welche Methode von <code>Schlange</code> liefert das vorderste Element ohne es zu löschen? Welche Methode von <code>Stapel</code> legt ein <code>Object</code> oben ab? Und mit welcher Bedingung schützt du dich vor einer leeren Struktur?
+        </div>
+        <div id="h2-2" class="hint-content">
+          <span class="hint-stage-tag lvl2">Stufe 2</span>
+          Prüfe zuerst mit <code>if (!eingang.isEmpty())</code> (bzw. <code>!keller.isEmpty()</code>). Im Rumpf kannst du das Ergebnis von <code>front()</code> direkt als Parameter an <code>push(...)</code> übergeben (oder kurz in einer <code>Object</code>-Variable zwischenspeichern) und unmittelbar danach <code>dequeue()</code> aufrufen. Für den Weg vom Keller in den Ausgang funktioniert es spiegelbildlich mit <code>peek()</code>, <code>enqueue(...)</code> und <code>pop()</code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PHASE 3: DER EIGENTLICHE MÄUSEKAMPF
+         ================================================================= -->
+    <section class="sheet-card">
+      <h2 class="task-title">
+        <span class="task-number">3</span>
+        <span>Das Herzstück: Den Mäusekampf in <code>meinMampf()</code> umsetzen</span>
+        <span class="phase-badge">Phase 3 • ca. 20 Min.</span>
+      </h2>
+      <p>
+        Jetzt setzt du alle Bausteine zusammen! Implementiere die Methode <code>void meinMampf()</code>, die das Duell so lange Schritt für Schritt ausführt, bis sämtliche Mäuse den Ausgang erreicht haben.
+      </p>
+      <p style="margin-top:0.5rem;">
+        Überlege dir vor dem Tippen genau: <strong>(a)</strong> Wann muss die <code>while</code>-Schleife weiterlaufen? <strong>(b)</strong> Welche der drei Situationen tritt in einem einzelnen Schritt auf?
+      </p>
+
+      <div class="case-grid">
+        <div class="case-card">
+          <h4>Fall 1: Eingang leer</h4>
+          <p>Im <code>eingang</code> wartet keine Maus mehr, aber im <code>keller</code> befinden sich noch Mäuse. Was passiert mit der obersten Kellermaus?</p>
+        </div>
+        <div class="case-card">
+          <h4>Fall 2: Keller leer</h4>
+          <p>Im <code>keller</code> sitzt keine Maus, aber im <code>eingang</code> stehen noch Mäuse bereit. Was passiert mit der vordersten Eingangsmaus?</p>
+        </div>
+        <div class="case-card">
+          <h4>Fall 3: Beide nicht leer</h4>
+          <p><strong>Duell!</strong> Vergleiche die Stärke der vordersten Eingangsmaus mit der obersten Kellermaus: Ist die Eingangsmaus <em>echt stärker</em> (<code>&gt;</code>), dringt sie in den Keller ein – sonst verlässt die Kellermaus den Keller in Richtung Ausgang.</p>
+        </div>
+      </div>
+
+      <p>
+        <strong>Wichtig:</strong> Nutze in allen Zweigen konsequent deine beiden Hilfsmethoden aus Phase 2, statt <code>push</code>/<code>pop</code>/<code>enqueue</code>/<code>dequeue</code> erneut auszuschreiben.
+      </p>
+
+      <!-- Gestufte Hilfestufe 3A: while-Bedingung -->
+      <div class="hint-box">
+        <div class="hint-box-header">
+          <span class="hint-box-title">Hilfestufe 3a: Laufbedingung der <code>while</code>-Schleife</span>
+          <div class="hint-btn-group">
+            <button class="btn-hint" onclick="toggleHint('h3a-1', this)">Stufe 1: Denkanstoß</button>
+            <button class="btn-hint btn-hint-lvl2" onclick="toggleHint('h3a-2', this)">Stufe 2: Konkreter Hinweis</button>
+          </div>
+        </div>
+        <div id="h3a-1" class="hint-content">
+          <span class="hint-stage-tag">Stufe 1</span>
+          Spiele gedanklich das Ende des Versuchs durch: Was passiert, wenn die letzte Maus den <code>eingang</code> verlassen hat, aber noch drei Mäuse im <code>keller</code> sitzen? Und was passiert ganz am Anfang, wenn der <code>keller</code> noch leer ist?
+        </div>
+        <div id="h3a-2" class="hint-content">
+          <span class="hint-stage-tag lvl2">Stufe 2</span>
+          Der Kampf ist erst vorbei, wenn <em>sowohl</em> <code>eingang</code> <em>als auch</em> <code>keller</code> leer sind. Andersherum: Die Schleife muss weiterlaufen, solange <code>eingang</code> nicht leer ist <strong>ODER</strong> (<code>||</code>) <code>keller</code> nicht leer ist! (Mit <code>&amp;&amp;</code> würde die Schleife sofort abbrechen, weil der Keller beim Start leer ist.)
+        </div>
+      </div>
+
+      <!-- Gestufte Hilfestufe 3B: Reihenfolge der Fälle -->
+      <div class="hint-box">
+        <div class="hint-box-header">
+          <span class="hint-box-title">Hilfestufe 3b: Struktur der <code>if / else if / else</code>-Fallunterscheidung</span>
+          <div class="hint-btn-group">
+            <button class="btn-hint" onclick="toggleHint('h3b-1', this)">Stufe 1: Denkanstoß</button>
+            <button class="btn-hint btn-hint-lvl2" onclick="toggleHint('h3b-2', this)">Stufe 2: Konkreter Hinweis</button>
+          </div>
+        </div>
+        <div id="h3b-1" class="hint-content">
+          <span class="hint-stage-tag">Stufe 1</span>
+          Warum solltest du die beiden Leer-Fälle (Fall 1 und Fall 2) <em>zuerst</em> abfragen, bevor du die Stärken zweier Mäuse vergleichst?
+        </div>
+        <div id="h3b-2" class="hint-content">
+          <span class="hint-stage-tag lvl2">Stufe 2</span>
+          Wenn eine der beiden Strukturen leer ist, liefert <code>front()</code> bzw. <code>peek()</code> den Wert <code>null</code> – ein anschließendes <code>.getStaerke()</code> stürzt mit einer <code>NullPointerException</code> ab. Wenn du erst Fall 1 und Fall 2 mit <code>if</code> und <code>else if</code> abfängst, sind im abschließenden <code>else</code>-Zweig garantiert beide Strukturen gefüllt!
+        </div>
+      </div>
+
+      <!-- Gestufte Hilfestufe 3C: Type-Casting -->
+      <div class="hint-box">
+        <div class="hint-box-header">
+          <span class="hint-box-title">Hilfestufe 3c: Compiler-Fehler bei <code>getStaerke()</code> (Type-Casting)</span>
+          <div class="hint-btn-group">
+            <button class="btn-hint" onclick="toggleHint('h3c-1', this)">Stufe 1: Denkanstoß</button>
+            <button class="btn-hint btn-hint-lvl2" onclick="toggleHint('h3c-2', this)">Stufe 2: Konkreter Hinweis</button>
+          </div>
+        </div>
+        <div id="h3c-1" class="hint-content">
+          <span class="hint-stage-tag">Stufe 1</span>
+          Schau dir in den Klassen <code>Schlange</code> und <code>Stapel</code> den Rückgabetyp von <code>front()</code> und <code>peek()</code> an: Welchen Typ kennt Java dort – und warum weiß der Compiler nicht von selbst, dass eine <code>Maus</code> darin liegt?
+        </div>
+        <div id="h3c-2" class="hint-content">
+          <span class="hint-stage-tag lvl2">Stufe 2</span>
+          Beide Methoden liefern <code>Object</code> zurück. Du musst Java per <strong>Type-Casting</strong> mit <code>(Maus)</code> ausdrücklich mitteilen, dass sich eine <code>Maus</code> in der Box befindet, und sie z. B. in zwei lokalen Variablen <code>mEingang</code> und <code>mKeller</code> speichern. Ein genaues Syntax-Vorbild dafür hast du bereits in eurer <code>Uebungsklasse</code> (z. B. in <code>schlangeAusgeben()</code>)!
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PHASE 4: SELBSTTEST & MERKHEFT-SICHERUNG
+         ================================================================= -->
+    <section class="sheet-card">
+      <h2 class="task-title">
+        <span class="task-number">4</span>
+        <span>Systematischer Selbsttest &amp; Sicherung</span>
+        <span class="phase-badge">Phase 4 • ca. 5 Min.</span>
+      </h2>
+      <p>
+        Teste deine fertige Klasse <code>Maeusekampf</code> in BlueJ und hake alle bestandenen Prüfpunkte ab:
+      </p>
+
+      <div class="progress-bar-wrap">
+        <span id="check-status">Testfortschritt: 0 von 4 bestanden</span>
+        <div class="progress-track">
+          <div id="check-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <ul class="test-checklist">
+        <li class="test-item" onclick="toggleCheck(this)">
+          <input type="checkbox" onclick="event.stopPropagation(); updateChecklist();">
+          <span><strong>Standardtest (<code>n = 5</code>):</strong> Nach dem Aufruf von <code>meinMampf()</code> sind sowohl <code>eingang</code> als auch <code>keller</code> vollständig leer (<code>null</code>).</span>
+        </li>
+        <li class="test-item" onclick="toggleCheck(this)">
+          <input type="checkbox" onclick="event.stopPropagation(); updateChecklist();">
+          <span><strong>Vollständigkeit:</strong> Im Objektinspektor von <code>ausgang</code> befinden sich alle 5 Mäuse (Nummern 1 bis 5) – keine Maus ging verloren oder wurde verdoppelt.</span>
+        </li>
+        <li class="test-item" onclick="toggleCheck(this)">
+          <input type="checkbox" onclick="event.stopPropagation(); updateChecklist();">
+          <span><strong>Randfälle (<code>n = 1</code> und <code>n = 0</code>):</strong> Auch mit genau einer Maus oder ganz ohne Mäuse läuft <code>meinMampf()</code> ohne <code>NullPointerException</code> und ohne Endlosschleife sauber durch.</span>
+        </li>
+        <li class="test-item" onclick="toggleCheck(this)">
+          <input type="checkbox" onclick="event.stopPropagation(); updateChecklist();">
+          <span><strong>Vergleich mit der Simulation (optional):</strong> Falls du noch Zeit hast, prüfe im Vergleich mit der <a href="maeusekampf.html" style="color:var(--ink-blue); font-weight:700;">interaktiven Simulation</a> (Stärken 400, 750, 250, 900), ob am Ende die Ausgangsreihenfolge <code>M2(750), M1(400), M4(900), M3(250)</code> entsteht.</span>
+        </li>
+      </ul>
+
+      <!-- MERKE-BOX (Verbindlicher Standard: roter Rahmen, schwarzer Text) -->
+      <div class="merke-box">
+        <span class="merke-tag">MERKE</span>
+        <div class="merke-title">Drei Grundregeln beim Programmieren mit Abstrakten Datentypen (ADT)</div>
+        <div class="merke-content">
+          <ol style="padding-left:1.25rem; line-height:1.65;">
+            <li><strong>Kapselung respektieren:</strong> Greife in <code>Maeusekampf</code> niemals direkt auf <code>Box</code>, <code>oben</code> oder <code>ende</code> zu – nutze ausschließlich die öffentliche Schnittstelle von <code>Stapel</code> und <code>Schlange</code>.</li>
+            <li><strong>Vor jedem Zugriff prüfen:</strong> Frage vor <code>front()</code> und <code>peek()</code> immer per <code>isEmpty()</code> ab, ob überhaupt ein Element vorhanden ist, um eine <code>NullPointerException</code> zu vermeiden.</li>
+            <li><strong>Type-Casting nutzen:</strong> Weil <code>Stapel</code> und <code>Schlange</code> universell den Typ <code>Object</code> speichern, ist beim Zugriff auf klassenspezifische Methoden wie <code>getStaerke()</code> ein expliziter Cast <code>(Maus)</code> erforderlich.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function toggleHint(id, btn) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      const isVisible = box.classList.toggle('visible');
+      btn.classList.toggle('open', isVisible);
+      if (id === 'q2-ans') {
+        btn.textContent = isVisible ? 'Antwort verbergen' : 'Antwort & Erklärung aufdecken';
+      }
+    }
+
+    function toggleCheck(li) {
+      const cb = li.querySelector('input[type="checkbox"]');
+      if (cb) {
+        cb.checked = !cb.checked;
+        updateChecklist();
+      }
+    }
+
+    function updateChecklist() {
+      const items = document.querySelectorAll('.test-item');
+      let done = 0;
+      items.forEach(item => {
+        const cb = item.querySelector('input[type="checkbox"]');
+        const isChecked = cb && cb.checked;
+        item.classList.toggle('checked', isChecked);
+        if (isChecked) done++;
+      });
+      const total = items.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const statusEl = document.getElementById('check-status');
+      const fillEl = document.getElementById('check-fill');
+      if (statusEl) {
+        statusEl.textContent = done === total
+          ? 'Testfortschritt: Alle ' + total + ' Tests bestanden!'
+          : 'Testfortschritt: ' + done + ' von ' + total + ' bestanden';
+      }
+      if (fillEl) {
+        fillEl.style.width = pct + '%';
+      }
+    }
+  </script>
+</body>
+</html>

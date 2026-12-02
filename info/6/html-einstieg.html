@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Erste Schritte mit HTML (Unplugged &amp; Beamer-Demo) | Informatik Klasse 6</title>
+
+  <!-- Zentrales Schulheft- & Tafelbild-Designsystem gemäss GEMINI.md -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <style>
+    /* Ergänzende Stile für das HTML-Einstiegsmodul (100% GEMINI.md konform, ohne border-left) */
+    .code-mono {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #111827;
+      font-size: 0.94em;
+    }
+
+    .tag-pill {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #1e3a8a;
+      font-size: 0.94em;
+      white-space: nowrap;
+    }
+
+    .tag-pill-warn {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: #b91c1c;
+      font-size: 0.94em;
+      white-space: nowrap;
+    }
+
+    /* Beamer Live-Werkbank (Split-Screen: links Code, rechts Browser-Vorschau) */
+    .workbench-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+
+    .btn-preset {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #111827;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-preset:hover {
+      background: #eff6ff;
+      border-color: #1e3a8a;
+      color: #1e3a8a;
+    }
+    .btn-preset.active {
+      background: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+    }
+    .btn-preset.btn-preset-warn.active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor-pane,
+    .browser-pane {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane-header {
+      background: #1f2937;
+      color: #f9fafb;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pane-badge {
+      background: #374151;
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+    }
+
+    .code-textarea {
+      width: 100%;
+      min-height: 330px;
+      flex-grow: 1;
+      border: none;
+      padding: 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #111827;
+      background: #f8fafc;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+    }
+    .code-textarea:focus {
+      background: #ffffff;
+    }
+
+    /* Simuliertes Browser-Fenster mit Tab-Leiste für <title> */
+    .fake-browser-chrome {
+      background: #e2e8f0;
+      padding: 8px 10px 0 10px;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .fake-browser-tab {
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 6px 6px 0 0;
+      border: 1px solid #cbd5e1;
+      border-bottom: none;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .fake-browser-label {
+      font-size: 0.75rem;
+      color: #475569;
+      padding-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .preview-frame {
+      width: 100%;
+      min-height: 300px;
+      flex-grow: 1;
+      border: none;
+      background: #ffffff;
+    }
+
+    .demo-explain-banner {
+      margin-top: 1rem;
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 0.85rem 1.15rem;
+      font-size: 0.96rem;
+      color: #111827;
+    }
+
+    /* Kisten-Prinzip Visualisierung */
+    .box-anatomy {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .anatomy-part {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin: 3px;
+      font-weight: 700;
+    }
+
+    /* Unplugged Code-Blöcke zum Zeichnen */
+    .unplugged-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 780px) {
+      .unplugged-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .paper-code-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+    }
+
+    .paper-code-title {
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 1.04rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-block-pre {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #111827;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Klapp-Lösungen (identisch zu Modul 3) */
+    .solution-toggle-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      margin-top: 0.85rem;
+      overflow: hidden;
+    }
+    .solution-header {
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #111827;
+      font-size: 0.94rem;
+      transition: background 0.15s;
+    }
+    .solution-header:hover {
+      background: #eff6ff;
+    }
+    .btn-reveal {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .solution-toggle-box.open .btn-reveal {
+      background: #475569;
+    }
+    .solution-body {
+      display: none;
+      padding: 1rem 1.15rem;
+      border-top: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    .solution-toggle-box.open .solution-body {
+      display: block;
+    }
+
+    /* Gezeichnetes Browser-Mockup als Auflösung */
+    .mock-browser-result {
+      border: 2px solid #475569;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0.5rem 0 0.75rem 0;
+    }
+    .mock-tab-bar {
+      background: #e2e8f0;
+      padding: 5px 10px 0 10px;
+      border-bottom: 1px solid #94a3b8;
+    }
+    .mock-tab {
+      display: inline-block;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-bottom: none;
+      border-radius: 4px 4px 0 0;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .mock-page-body {
+      padding: 14px 16px;
+    }
+
+    /* Partner-Checkliste */
+    .challenge-box {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 8px;
+      padding: 1.25rem 1.4rem;
+      margin-top: 1.25rem;
+    }
+    .challenge-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 0.5rem;
+    }
+
+    .tag-table td:first-child {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      color: #1e3a8a;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .tag-table td:nth-child(2),
+    .tag-table td:nth-child(3) {
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation (Presenter-Bar im Tafel-Look gemäss GEMINI.md) -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht Klasse 6</a>
+      <div class="presenter-title">
+        <span>Informatik 6 • Webentwicklung</span>
+        <span class="presenter-tag">Modul 4 (Einstieg)</span>
+      </div>
+    </div>
+    <div class="presenter-actions">
+      <a href="farben.html" class="presenter-tab-btn">1. Farbmodelle &amp; RGB</a>
+      <a href="binaerzahlen.html" class="presenter-tab-btn">2. Binärzahlen &amp; Farbtiefe</a>
+      <a href="hexadezimal.html" class="presenter-tab-btn">3. Hexadezimalsystem</a>
+      <a href="html-einstieg.html" class="presenter-tab-btn active">4. Einstieg: HTML</a>
+      <a href="handout.html" class="presenter-tab-btn btn-summary">Handout &amp; Kompetenzen</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Deckblatt-Kopfzeile -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Klasse 6 (6a, 6b, 6c, 6d) · Informatik</span>
+        <span>Schuljahr 2026/27</span>
+        <span>Einstieg Webentwicklung (Klassenraum &amp; Beamer)</span>
+      </div>
+      <h1>Erste Schritte mit HTML: Wie der Browser Code liest</h1>
+      <p class="sheet-intro">
+        In den letzten Wochen haben wir gelernt, wie Computer Farben als <strong>RGB-Werte</strong> und <strong>Hex-Codes</strong> speichern. Heute entdecken wir, wofür wir diese Codes im Internet wirklich brauchen: Jede Webseite besteht aus reinem Textcode in der Sprache <strong>HTML</strong> – und der Browser ist der Vorleser, der daraus die fertige Seite zeichnet.
+      </p>
+    </header>
+
+    <!-- ======================================================================
+         ABSCHNITT 1: EINSTIEG AM BEAMER (LIVE-WERKBANK & FEHLER-FALLS)
+         ====================================================================== -->
+    <article class="sheet-card" id="sec-beamer-demo">
+      <h2 class="task-title">
+        <span class="task-number">1</span>
+        Live-Experiment am Beamer: Text-Code wird zur Webseite
+      </h2>
+
+      <p style="margin-bottom: 0.9rem;">
+        Links steht der reine <span class="highlighter">HTML-Code</span> (nur Text und spitze Klammern). Rechts siehst du sofort, was der <strong>Browser</strong> daraus macht. Probiert gemeinsam per Zuruf verschiedene Änderungen aus:
+      </p>
+
+      <!-- Beamer-Schnellschalter -->
+      <div class="workbench-toolbar" role="group" aria-label="Vorlagen für die Beamer-Demo">
+        <button type="button" class="btn-preset active" id="btnPresetDefault" onclick="loadPreset('default', this)">
+          1. Beispiel: Steckbrief
+        </button>
+        <button type="button" class="btn-preset" id="btnPresetHex" onclick="loadPreset('hex', this)">
+          2. Hex-Farbcode testen
+        </button>
+        <button type="button" class="btn-preset btn-preset-warn" id="btnPresetBug" onclick="loadPreset('bug', this)">
+          3. Fehler-Falle: Deckel vergessen
+        </button>
+        <button type="button" class="btn-preset" id="btnPresetTitle" onclick="loadPreset('title', this)">
+          4. Gehirn vs. Körper (&lt;title&gt;)
+        </button>
+      </div>
+
+      <!-- Split-Screen: Editor + Browser -->
+      <div class="workbench-grid">
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span>HTML-Bauanleitung (Quelltext)</span>
+            <span class="pane-badge">index.html</span>
+          </div>
+          <textarea id="htmlEditor" class="code-textarea" spellcheck="false" aria-label="HTML-Quelltext bearbeiten"></textarea>
+        </div>
+
+        <div class="browser-pane">
+          <div class="pane-header">
+            <span>So zeichnet es der Browser</span>
+            <span class="pane-badge">Vorschau</span>
+          </div>
+          <div class="fake-browser-chrome">
+            <div class="fake-browser-tab" id="fakeBrowserTab">Mein Steckbrief</div>
+            <span class="fake-browser-label">← Browser-Tab (&lt;title&gt;)</span>
+          </div>
+          <iframe id="previewFrame" class="preview-frame" title="Browser-Vorschau"></iframe>
+        </div>
+      </div>
+
+      <div class="demo-explain-banner" id="demoExplainBanner">
+        <strong>Beobachtung:</strong> Im Bereich <span class="tag-pill">&lt;head&gt;</span> steht der Tab-Name <span class="code-mono">Mein Steckbrief</span>. Alles, was auf der weißen Fläche erscheint, steht zwischen <span class="tag-pill">&lt;body&gt;</span> und <span class="tag-pill">&lt;/body&gt;</span>.
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         ABSCHNITT 2: DAS BAUPRINZIP (GEHIRN, KÖRPER & KISTEN-PRINZIP)
+         ====================================================================== -->
+    <article class="sheet-card" id="sec-bauprinzip">
+      <h2 class="task-title">
+        <span class="task-number">2</span>
+        Das Bauprinzip: Gehirn, Körper und das Kisten-Prinzip
+      </h2>
+
+      <div class="note-columns">
+        <div class="notebook-column col-blue">
+          <div class="col-title">1. Der Aufbau: Gehirn und Körper</div>
+          <p class="col-description">
+            Jede HTML-Seite teilt sich genau wie ein Mensch in zwei Bereiche auf:
+          </p>
+          <ul class="rule-list">
+            <li>
+              <strong>Das Gehirn (<span class="tag-pill">&lt;head&gt;</span>):</strong><br>
+              Hier stehen Informationen, die der Browser <em>weiß</em>, die aber nicht direkt auf der weißen Seite stehen – zum Beispiel <span class="tag-pill">&lt;title&gt;</span> für die Beschriftung ganz oben im Browser-Tab.
+            </li>
+            <li style="margin-top: 0.6rem;">
+              <strong>Der Körper (<span class="tag-pill">&lt;body&gt;</span>):</strong><br>
+              Hier steht alles, was im großen Browser-Fenster sichtbar gezeichnet wird: Überschriften, Texte, Listen und Hintergrundfarben.
+            </li>
+          </ul>
+        </div>
+
+        <div class="notebook-column col-purple">
+          <div class="col-title">2. Das Kisten-Prinzip (Auf &amp; Zu)</div>
+          <p class="col-description">
+            HTML-Befehle heißen <strong>Tags</strong> (englisch für „Etikett“). Fast jeder Befehl funktioniert wie eine Kiste mit Deckel:
+          </p>
+          <div class="box-anatomy">
+            <span class="anatomy-part" style="background:#dbeafe; color:#1e3a8a; border:1px solid #93c5fd;">&lt;h1&gt;</span>
+            <span class="anatomy-part" style="background:#ffffff; color:#111827; border:1px dashed #94a3b8;">Mein Text</span>
+            <span class="anatomy-part" style="background:#ede9fe; color:#6d28d9; border:1px solid #c4b5fd;">&lt;/h1&gt;</span>
+          </div>
+          <ul class="rule-list">
+            <li><strong>Start-Tag (<span class="code-mono">&lt;h1&gt;</span>):</strong> Macht die Kiste auf. Ab jetzt gilt der Befehl!</li>
+            <li><strong>End-Tag (<span class="code-mono">&lt;/h1&gt;</span>):</strong> Der Schrägstrich <span class="code-mono">/</span> macht den Deckel wieder zu.</li>
+            <li><strong>Achtung:</strong> Fehlt der Deckel, wirkt der Befehl einfach für den gesamten Text danach weiter.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.08rem; color: var(--ink-blue); margin: 1.4rem 0 0.6rem 0;">
+        Unsere ersten 6 Bausteine für das Heft:
+      </h3>
+
+      <div class="table-responsive" style="margin-top: 0.4rem;">
+        <table class="sheet-calc-table tag-table">
+          <thead>
+            <tr>
+              <th>HTML-Befehl (Tag)</th>
+              <th>Bedeutung</th>
+              <th>Wofür nutzen wir ihn?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>&lt;html&gt; ... &lt;/html&gt;</td>
+              <td>Rahmen der gesamten Seite</td>
+              <td>Umschließt die komplette Webseite von Anfang bis Ende.</td>
+            </tr>
+            <tr>
+              <td>&lt;head&gt; ... &lt;/head&gt;</td>
+              <td>Kopfbereich („Gehirn“)</td>
+              <td>Unsichtbare Einstellungen, z. B. <span class="code-mono">&lt;title&gt;Name im Tab&lt;/title&gt;</span>.</td>
+            </tr>
+            <tr>
+              <td>&lt;body&gt; ... &lt;/body&gt;</td>
+              <td>Seitenkörper („Körper“)</td>
+              <td>Alles, was auf der Webseite sichtbar ist.</td>
+            </tr>
+            <tr>
+              <td>&lt;h1&gt; ... &lt;/h1&gt;</td>
+              <td>Große Überschrift (Heading 1)</td>
+              <td>Die wichtigste, ganz große Überschrift ganz oben.</td>
+            </tr>
+            <tr>
+              <td>&lt;h2&gt; ... &lt;/h2&gt;</td>
+              <td>Unterüberschrift (Heading 2)</td>
+              <td>Kleinere Überschrift für Abschnitte (z. B. „Meine Top 3“).</td>
+            </tr>
+            <tr>
+              <td>&lt;p&gt; ... &lt;/p&gt;</td>
+              <td>Textabsatz (Paragraph)</td>
+              <td>Normaler Fließtext in Standardgröße.</td>
+            </tr>
+            <tr>
+              <td>style="background-color: #...;"</td>
+              <td>Farb-Zusatz (Attribut)</td>
+              <td>Bestimmt Farben mit unserem <strong>Hex-Code</strong> aus Modul 3 (z. B. <span class="code-mono">#ff0000</span> = Rot).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         ABSCHNITT 3: KLASSENRAUM-ÜBUNG (UNPLUGGED OHNE GERÄTE)
+         ====================================================================== -->
+    <article class="sheet-card" id="sec-unplugged">
+      <h2 class="task-title">
+        <span class="task-number">3</span>
+        Übung im Klassenraum: „Ich bin der Browser!“
+      </h2>
+
+      <p>
+        Heute seid <strong>ihr selbst der Browser</strong>! Lest die beiden HTML-Bauanleitungen genau durch und zeichnet im Heft (mit Buntstiften), was auf dem Bildschirm und oben im Tab erscheint. Lasst euch nicht von versteckten Fallen täuschen!
+      </p>
+
+      <div class="unplugged-grid">
+
+        <!-- Code 1: Hex-Farben-Steckbrief -->
+        <div class="paper-code-box">
+          <div class="paper-code-title">
+            <span>Aufgabe A1: Der Farb-Steckbrief</span>
+            <span class="tag-pill">Hex-Code knacken</span>
+          </div>
+          <p style="font-size: 0.92rem; color: #475569; margin-bottom: 0.65rem;">
+            Zeichne das Browser-Fenster (inkl. Tab oben) und male Hintergrund und Text in den richtigen Farben aus:
+          </p>
+          <pre class="code-block-pre">&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Fussball-Fan&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body style="background-color: #ffff00;"&gt;
+    &lt;h1 style="color: #0000ff;"&gt;Mein Verein&lt;/h1&gt;
+    &lt;h2&gt;Lieblingsposition&lt;/h2&gt;
+    &lt;p&gt;Ich spiele am liebsten im Sturm.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre>
+
+          <div class="solution-toggle-box" onclick="toggleSolution(this)">
+            <div class="solution-header">
+              <span>Lösung: Browser-Ansicht zu A1</span>
+              <button class="btn-reveal" type="button">Antwort &amp; Erklärung aufdecken</button>
+            </div>
+            <div class="solution-body">
+              <div class="mock-browser-result">
+                <div class="mock-tab-bar">
+                  <span class="mock-tab">Fussball-Fan</span>
+                </div>
+                <div class="mock-page-body" style="background-color: #ffff00; color: #111827;">
+                  <div style="font-size: 1.7rem; font-weight: 800; color: #0000ff; line-height: 1.2; margin-bottom: 6px;">Mein Verein</div>
+                  <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;">Lieblingsposition</div>
+                  <div style="font-size: 0.96rem;">Ich spiele am liebsten im Sturm.</div>
+                </div>
+              </div>
+              <ul class="rule-list">
+                <li><strong>Tab oben:</strong> <span class="code-mono">Fussball-Fan</span> (aus dem <span class="code-mono">&lt;title&gt;</span>).</li>
+                <li><strong>Hintergrund <span class="code-mono">#ffff00</span>:</strong> Volles Rot (<span class="code-mono">ff</span>) + volles Grün (<span class="code-mono">ff</span>) = <strong>Gelb</strong>!</li>
+                <li><strong>Überschrift <span class="code-mono">#0000ff</span>:</strong> Nur Blau (<span class="code-mono">ff</span>) = <strong>Blau</strong>!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code 2: Fehler-Falle -->
+        <div class="paper-code-box">
+          <div class="paper-code-title">
+            <span>Aufgabe A2: Die Fehler-Falle</span>
+            <span class="tag-pill-warn">Genau hinschauen</span>
+          </div>
+          <p style="font-size: 0.92rem; color: #475569; margin-bottom: 0.65rem;">
+            Hier hat jemand geschlampt! Zeichne exakt das, was ein Browser ohne mitzudenken auf den Bildschirm malt:
+          </p>
+          <pre class="code-block-pre">&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Steckbrief&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1 style="color: #ff0000;"&gt;Hallo Welt!
+    &lt;p&gt;Heute startet HTML.&lt;/p&gt;
+    &lt;p&gt;Ich bin in Klasse 6.&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre>
+
+          <div class="solution-toggle-box" onclick="toggleSolution(this)">
+            <div class="solution-header">
+              <span>Lösung: Browser-Ansicht zu A2</span>
+              <button class="btn-reveal" type="button">Antwort &amp; Erklärung aufdecken</button>
+            </div>
+            <div class="solution-body">
+              <div class="mock-browser-result">
+                <div class="mock-tab-bar">
+                  <span class="mock-tab">Steckbrief</span>
+                </div>
+                <div class="mock-page-body" style="background-color: #ffffff; color: #ff0000;">
+                  <div style="font-size: 1.65rem; font-weight: 800; line-height: 1.3;">
+                    Hallo Welt!
+                    <div style="margin-top: 8px;">Heute startet HTML.</div>
+                    <div style="margin-top: 8px;">Ich bin in Klasse 6.</div>
+                  </div>
+                </div>
+              </div>
+              <p style="margin-top: 0.5rem;">
+                <strong>Fehler gefunden:</strong> Nach <em>„Hallo Welt!“</em> fehlt der schließende Deckel <span class="tag-pill-warn">&lt;/h1&gt;</span>! Deshalb bleibt der gesamte restliche Text groß, fett und rot (<span class="code-mono">#ff0000</span>).
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Aufgabe B: Partner-Challenge -->
+      <div class="challenge-box">
+        <div class="challenge-title">Aufgabe B: Partner-Challenge – Dein eigener Steckbrief-Code</div>
+        <p style="margin-bottom: 0.6rem;">
+          Schreibe jetzt selbst einen kurzen HTML-Code für deinen persönlichen Steckbrief ins Heft und tausche danach mit deinem Banknachbarn:
+        </p>
+        <ul class="rule-list" style="margin-top: 0;">
+          <li><strong>Schritt 1 (Code schreiben):</strong> Baue <span class="code-mono">&lt;html&gt;</span>, <span class="code-mono">&lt;head&gt;</span> (mit <span class="code-mono">&lt;title&gt;</span>) und <span class="code-mono">&lt;body&gt;</span> ein. Nutze mindestens eine <span class="code-mono">&lt;h1&gt;</span>, eine <span class="code-mono">&lt;h2&gt;</span> und einen <span class="code-mono">&lt;p&gt;</span>-Absatz (z. B. über dein Hobby oder Lieblingsessen).</li>
+          <li><strong>Schritt 2 (Farbe einbauen):</strong> Wähle eine eigene Farbe als <strong>6-stelligen Hex-Code</strong> (z. B. <span class="code-mono">#00ff00</span> für Grün oder <span class="code-mono">#ff00ff</span> für Magenta) mit <span class="code-mono">style="background-color: #......;"</span>.</li>
+          <li><strong>Schritt 3 (Hefte tauschen):</strong> Dein Nachbar spielt den Browser und zeichnet deine Seite auf der nächsten Heftseite. Prüft gemeinsam, ob jeder geöffnete Tag auch wieder mit <span class="code-mono">/</span> geschlossen wurde!</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ======================================================================
+         ABSCHNITT 4: MERKHEFT-SICHERUNG
+         ====================================================================== -->
+    <article class="sheet-card" id="sec-merke">
+      <h2 class="task-title">
+        <span class="task-number">4</span>
+        Sicherung für das Merkheft
+      </h2>
+
+      <div class="merke-box">
+        <span class="merke-tag">Merke</span>
+        <div class="merke-title">Grundlagen von HTML (Webseiten-Code)</div>
+        <div class="merke-content">
+          <p style="margin-bottom: 0.7rem;">
+            <strong>HTML</strong> (<em>Hypertext Markup Language</em>) ist die Sprache, mit der der Aufbau einer Webseite als reiner Text beschrieben wird. Der <strong>Browser</strong> liest diesen Code und zeichnet daraus die fertige Seite.
+          </p>
+
+          <table class="summary-grid-table">
+            <thead>
+              <tr>
+                <th>Regel / Begriff</th>
+                <th>Erklärung</th>
+                <th>Beispiel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Tags (Befehle)</strong></td>
+                <td>Stehen immer in spitzen Klammern. Fast jeder Befehl wird geöffnet und mit <span class="code-mono">/</span> wieder geschlossen.</td>
+                <td><span class="code-mono">&lt;h1&gt;Titel&lt;/h1&gt;</span></td>
+              </tr>
+              <tr>
+                <td><strong>&lt;head&gt; (Gehirn)</strong></td>
+                <td>Enthält Einstellungen, die man nicht auf der Seite sieht (z. B. den Namen im Browser-Tab).</td>
+                <td><span class="code-mono">&lt;title&gt;Startseite&lt;/title&gt;</span></td>
+              </tr>
+              <tr>
+                <td><strong>&lt;body&gt; (Körper)</strong></td>
+                <td>Enthält alle sichtbaren Elemente: Überschriften (<span class="code-mono">&lt;h1&gt;</span>, <span class="code-mono">&lt;h2&gt;</span>) und Absätze (<span class="code-mono">&lt;p&gt;</span>).</td>
+                <td><span class="code-mono">&lt;p&gt;Hallo Klasse 6!&lt;/p&gt;</span></td>
+              </tr>
+              <tr>
+                <td><strong>Farben per Hex-Code</strong></td>
+                <td>Mit <span class="code-mono">style="..."</span> nutzen wir unsere 6-stelligen RGB-Hex-Codes direkt auf Webseiten.</td>
+                <td><span class="code-mono">background-color: #ffff00;</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="future-note">
+        <strong>Ausblick auf die nächste Stunde (mit iPads):</strong> Den Code, den ihr heute ins Heft geschrieben habt, tippt ihr beim nächsten Mal selbst in den Computer ein und schaut euch eure erste echte Webseite direkt im Browser an.
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // BEAMER LIVE-WERKBANK: VORLAGEN & ECHTZEIT-VORSCHAU
+    // =========================================================================
+    const PRESETS = {
+      default: {
+        code: `<html>
+  <head>
+    <title>Mein Steckbrief</title>
+  </head>
+  <body style="background-color: #f8fafc; font-family: Arial, sans-serif; padding: 18px;">
+    <h1 style="color: #1e3a8a;">Steckbrief: Klasse 6</h1>
+    <h2>Unsere Lieblingsfächer</h2>
+    <p>In Informatik lernen wir heute, wie eine Webseite aus reinem Text gebaut wird.</p>
+    <p>Unsere letzte Aufgabe waren Hex-Farbcodes wie #1e3a8a.</p>
+  </body>
+</html>`,
+        explain: '<strong>Beobachtung:</strong> Im Bereich <span class="tag-pill">&lt;head&gt;</span> steht der Tab-Name <span class="code-mono">Mein Steckbrief</span>. Alles, was auf der weißen Fläche erscheint, steht zwischen <span class="tag-pill">&lt;body&gt;</span> und <span class="tag-pill">&lt;/body&gt;</span>.'
+      },
+      hex: {
+        code: `<html>
+  <head>
+    <title>Farb-Labor</title>
+  </head>
+  <body style="background-color: #ffff00; font-family: Arial, sans-serif; padding: 18px;">
+    <h1 style="color: #0000ff;">Hex-Codes in Aktion!</h1>
+    <h2>Hintergrund: #ffff00 (Gelb)</h2>
+    <p style="color: #ff0000; font-weight: bold;">Dieser Satz hat den Farbcode #ff0000 (Rot).</p>
+    <p>Probiert im Code links gerne eigene 6-stellige Hex-Codes aus!</p>
+  </body>
+</html>`,
+        explain: '<strong>Verbindung zu Modul 3:</strong> <span class="code-mono">#ffff00</span> bedeutet volles Rot + volles Grün = <strong>Gelb</strong>. Ändert im Code links einen Wert (z. B. <span class="code-mono">#00ff00</span> oder <span class="code-mono">#a34bfd</span>) und beobachtet sofort die neue Farbe!'
+      },
+      bug: {
+        code: `<html>
+  <head>
+    <title>Fehler-Test</title>
+  </head>
+  <body style="font-family: Arial, sans-serif; padding: 18px;">
+    <h1 style="color: #dc2626;">Achtung, Deckel vergessen!
+    <p>Dieser Satz sollte eigentlich ganz normaler Text sein.</p>
+    <p>Aber weil das schließende &lt;/h1&gt; fehlt, bleibt alles riesengroß!</p>
+  </body>
+</html>`,
+        explain: '<strong>Warum der Deckel wichtig ist:</strong> Nach <em>„Achtung, Deckel vergessen!“</em> fehlt <span class="tag-pill-warn">&lt;/h1&gt;</span>! Der Browser weiß nicht, wann die Überschrift endet. Füge <span class="code-mono">&lt;/h1&gt;</span> am Ende der Zeile wieder ein, um den Fehler zu reparieren.'
+      },
+      title: {
+        code: `<html>
+  <head>
+    <title>Geheimer Tab-Name 6b</title>
+  </head>
+  <body style="background-color: #eff6ff; font-family: Arial, sans-serif; padding: 18px;">
+    <h1 style="color: #1e3a8a;">Wo steht „Geheimer Tab-Name 6b“?</h1>
+    <p>Schau nicht hier unten in den &lt;body&gt; – schau ganz oben auf den Browser-Tab!</p>
+    <p>Alles im &lt;head&gt; ist das „Gehirn“ der Seite.</p>
+  </body>
+</html>`,
+        explain: '<strong>Gehirn vs. Körper:</strong> Ändere oben im <span class="tag-pill">&lt;title&gt;</span> den Text – die Änderung erscheint <strong>oben im Browser-Tab</strong>, nicht auf der eigentlichen Seite.'
+      }
+    };
+
+    const editorEl = document.getElementById('htmlEditor');
+    const previewEl = document.getElementById('previewFrame');
+    const tabEl = document.getElementById('fakeBrowserTab');
+    const explainEl = document.getElementById('demoExplainBanner');
+
+    function updatePreview() {
+      const code = editorEl.value;
+      previewEl.srcdoc = code;
+
+      // <title> auslesen, um den simulierten Browser-Tab live zu aktualisieren
+      const titleMatch = code.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      if (titleMatch && titleMatch[1].trim() !== '') {
+        tabEl.textContent = titleMatch[1].trim();
+      } else {
+        tabEl.textContent = 'Unbenannte Seite';
+      }
+    }
+
+    function loadPreset(key, btnEl) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+
+      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      editorEl.value = preset.code;
+      explainEl.innerHTML = preset.explain;
+      updatePreview();
+    }
+
+    function toggleSolution(boxEl) {
+      boxEl.classList.toggle('open');
+      const btn = boxEl.querySelector('.btn-reveal');
+      if (btn) {
+        btn.textContent = boxEl.classList.contains('open')
+          ? 'Antwort verbergen'
+          : 'Antwort & Erklärung aufdecken';
+      }
+    }
+
+    editorEl.addEventListener('input', updatePreview);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreset('default', document.getElementById('btnPresetDefault'));
+    });
+  </script>
+
+</body>
+</html>
