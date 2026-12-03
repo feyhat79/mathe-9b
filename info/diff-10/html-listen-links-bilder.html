@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>HTML Modul 2: Listen, Links &amp; Bilder | Informatik Diff-10</title>
+
+  <!-- Google Fonts: JetBrains Mono für saubere Quelltext-Darstellung -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Zentrales Web-Modul Stylesheet (Schulheft-, Tafelbild- & Lernatelier-Stil) -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <style>
+    :root {
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --code-border: #334155;
+      --tag-blue: #93c5fd;
+      --tag-bracket: #94a3b8;
+      --tag-attr: #fde047;
+      --tag-val: #86efac;
+      --tag-comment: #64748b;
+    }
+
+    /* Inline-Code-Pill */
+    .code-pill {
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Quelltext-Blöcke */
+    pre.code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.88rem;
+      line-height: 1.58;
+      overflow-x: auto;
+      margin: 0.85rem 0;
+      border: 1px solid var(--code-border);
+    }
+
+    .tok-b { color: var(--tag-bracket); }
+    .tok-t { color: var(--tag-blue); font-weight: 700; }
+    .tok-a { color: var(--tag-attr); font-weight: 600; }
+    .tok-v { color: var(--tag-val); }
+    .tok-c { color: var(--tag-comment); font-style: italic; }
+
+    /* Auftrags- und Hinweisboxen (allseitig geschlossen, kein border-left) */
+    .auftrag-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.15rem 1.4rem;
+      margin: 1.1rem 0;
+    }
+
+    .auftrag-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .auftrag-badge {
+      background: var(--ink-blue);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .auftrag-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink-blue);
+    }
+
+    /* Anatomie-Schaubild für Attribute */
+    .anatomy-stage {
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1.35rem;
+      margin: 1rem 0 1.25rem 0;
+      text-align: center;
+    }
+
+    .anatomy-parts {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 0.65rem;
+    }
+
+    .anatomy-chip {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.6rem 0.9rem;
+      min-width: 118px;
+    }
+
+    .anatomy-chip.chip-tag { border-color: #2563eb; background: #eff6ff; }
+    .anatomy-chip.chip-attr { border-color: #d97706; background: #fffbeb; }
+    .anatomy-chip.chip-val { border-color: #059669; background: #ecfdf5; }
+    .anatomy-chip.chip-content { border-color: #7c3aed; background: #fdfaff; }
+
+    .anatomy-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .anatomy-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* Demo-Box im Browser-Stil */
+    .mini-browser {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0.9rem 1.15rem;
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .mini-browser ul,
+    .mini-browser ol {
+      margin-left: 1.4rem;
+      line-height: 1.6;
+    }
+
+    /* Ordnerbaum-Darstellung */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.25rem;
+      margin: 1rem 0;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .folder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .folder-tree {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      line-height: 1.7;
+    }
+
+    .ft-dir { color: #fde047; font-weight: 700; }
+    .ft-html { color: #93c5fd; font-weight: 600; }
+    .ft-img { color: #86efac; font-weight: 600; }
+    .ft-note { color: #94a3b8; font-size: 0.78rem; }
+
+    /* Interaktiver Pfad-Trainer */
+    .trainer-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.25rem 1.4rem;
+      margin-top: 1.2rem;
+    }
+
+    .trainer-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 0.85rem;
+    }
+
+    .trainer-step-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .trainer-pill {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .trainer-pill.active {
+      background: var(--ink-blue);
+      border-color: var(--ink-blue);
+      color: #ffffff;
+    }
+
+    .trainer-pill.solved {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .trainer-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 0.9rem;
+    }
+
+    .trainer-opt-btn {
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .trainer-opt-btn:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .trainer-opt-btn.opt-correct {
+      background: #ecfdf5;
+      border-color: #059669;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .trainer-opt-btn.opt-wrong {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .trainer-feedback {
+      display: none;
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .trainer-feedback.show-ok {
+      display: block;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .trainer-feedback.show-err {
+      display: block;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Phase 4: Multi-Page Live-HTML-Labor */
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.85rem;
+    }
+
+    .lab-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-lab {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-lab:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .btn-lab.active {
+      background: var(--ink-blue);
+      border-color: var(--ink-blue);
+      color: #ffffff;
+    }
+
+    .btn-lab-primary {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .btn-lab-primary:hover {
+      background: #065f46;
+      border-color: #065f46;
+      color: #ffffff;
+    }
+
+    .file-tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #e2e8f0;
+      border: 1.5px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      padding: 6px 10px;
+    }
+
+    .file-tabs-left {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .file-tab-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 5px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .file-tab-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #93c5fd;
+    }
+
+    .asset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #334155;
+    }
+
+    .asset-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #065f46;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .lab-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lab-pane {
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 0 0 8px 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .lab-pane.pane-preview {
+      border-radius: 8px;
+    }
+
+    .lab-pane-head {
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .lab-tab-title {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      color: #1e3a8a;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #htmlEditor {
+      width: 100%;
+      min-height: 380px;
+      border: none;
+      padding: 1rem;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+      flex-grow: 1;
+    }
+
+    #htmlPreview {
+      width: 100%;
+      min-height: 380px;
+      border: none;
+      background: #ffffff;
+      flex-grow: 1;
+    }
+
+    .preview-status {
+      background: #f8fbff;
+      border-top: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .check-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .check-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .check-pill.ok {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    /* Phase 5: Verständnis-Aufgaben mit Klapp-Lösung */
+    .question-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin: 1rem 0;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .question-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--ink-blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .btn-reveal {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #1e3a8a;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reveal:hover {
+      background: #eff6ff;
+    }
+
+    .answer-panel {
+      display: none;
+      margin-top: 0.9rem;
+      padding: 0.95rem 1.1rem;
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    .step-list {
+      margin: 0.6rem 0 0 1.25rem;
+      line-height: 1.65;
+    }
+
+    .step-list li {
+      margin-bottom: 0.45rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       PRESENTER-BAR (KAPITEL-NAVIGATION)
+       ======================================================== -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht Diff-10</a>
+      <span class="presenter-title">Informatik Diff-10 • Webentwicklung (HTML &amp; Websites)</span>
+      <span class="presenter-tag">Modul 2 • Vernetzung &amp; Medien</span>
+    </div>
+    <div class="presenter-actions">
+      <a href="html-einstieg.html" class="presenter-tab-btn">1. Einstieg &amp; Grundgerüst</a>
+      <a href="html-listen-links-bilder.html" class="presenter-tab-btn active">2. Listen, Links &amp; Bilder</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ========================================================
+         DECKBLATT-HEADER
+         ======================================================== -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Informatik Differenzierung • Klasse 10</span>
+        <span>Reihe: Webentwicklung &amp; Websites</span>
+        <span>Modul 2: Phase 1 (Grundlagen ohne KI)</span>
+      </div>
+      <h1>Von der Einzelseite zur Website: Attribute, Listen, Links &amp; Bilder</h1>
+      <p class="sheet-intro">
+        In Modul 1 hast du eine einzelne Textseite aufgebaut. Eine echte Website besteht jedoch aus <strong>mehreren verknüpften Seiten</strong>, übersichtlichen <strong>Listen</strong> und passenden <strong>Bildern</strong>.
+        Dafür brauchst du ein zentrales Bauprinzip von HTML: <strong>Attribute</strong> – Zusatzinformationen direkt im öffnenden Tag.
+      </p>
+    </header>
+
+    <!-- ========================================================
+         PHASE 1: DAS PRINZIP DER ATTRIBUTE
+         ======================================================== -->
+    <section class="sheet-card" id="attribute">
+      <div class="task-title">
+        <span class="task-number">1</span>
+        <span>Neues Grundprinzip: Wie funktionieren HTML-Attribute?</span>
+      </div>
+
+      <p>
+        Ein <span class="code-pill">&lt;p&gt;</span>-Tag braucht keine Zusatzangaben – es markiert einfach einen Absatz.
+        Wenn du aber einen <strong>Link</strong> oder ein <strong>Bild</strong> einfügen willst, stellt der Browser sofort eine Rückfrage:
+        <em>„Wohin genau soll der Link führen?“</em> oder <em>„Welche Bilddatei soll ich laden?“</em>
+      </p>
+      <p style="margin-top: 0.5rem;">
+        Die Antwort gibst du dem Browser über <span class="highlighter">Attribute</span>. Sie stehen immer <strong>im öffnenden Tag</strong> nach dem Schema <span class="code-pill">name="wert"</span>.
+      </p>
+
+      <div class="anatomy-stage">
+        <div style="font-weight: 700; color: #1e3a8a; font-size: 0.95rem;">Beispiel 1: Ein Hyperlink mit Ziel-Attribut (<span class="code-pill">href</span>)</div>
+        <div class="anatomy-parts">
+          <div class="anatomy-chip chip-tag">
+            <div class="anatomy-code">&lt;a</div>
+            <div class="anatomy-label">Öffnendes Tag</div>
+          </div>
+          <div class="anatomy-chip chip-attr">
+            <div class="anatomy-code">href=</div>
+            <div class="anatomy-label">Attributname</div>
+          </div>
+          <div class="anatomy-chip chip-val">
+            <div class="anatomy-code">"hobby.html"&gt;</div>
+            <div class="anatomy-label">Attributwert (in "...")</div>
+          </div>
+          <div class="anatomy-chip chip-content">
+            <div class="anatomy-code" style="font-family: inherit;">Mein Hobby</div>
+            <div class="anatomy-label">Klickbarer Linktext</div>
+          </div>
+          <div class="anatomy-chip chip-tag">
+            <div class="anatomy-code">&lt;/a&gt;</div>
+            <div class="anatomy-label">Schließendes Tag</div>
+          </div>
+        </div>
+        <p style="font-size: 0.9rem; color: #475569; margin-top: 0.85rem;">
+          <strong>Merke:</strong> Im schließenden Tag (<span class="code-pill">&lt;/a&gt;</span>) werden Attribute <strong>niemals</strong> wiederholt.
+          Mehrere Attribute im selben öffnenden Tag trennst du einfach durch ein Leerzeichen (z. B. bei Bildern: <span class="code-pill">&lt;img src="..." alt="..."&gt;</span>).
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 2: LISTEN & HYPERLINKS
+         ======================================================== -->
+    <section class="sheet-card" id="listen-links">
+      <div class="task-title">
+        <span class="task-number">2</span>
+        <span>Listen strukturieren &amp; Seiten mit Hyperlinks vernetzen</span>
+      </div>
+
+      <h3 style="font-size: 1.12rem; color: var(--ink-blue); margin-bottom: 0.5rem;">A) Listen: Aufzählungen (<span class="code-pill">&lt;ul&gt;</span>) vs. Rangfolgen (<span class="code-pill">&lt;ol&gt;</span>)</h3>
+      <p>
+        Statt Stichpunkte manuell mit Bindestrichen und <span class="code-pill">&lt;br&gt;</span> zu basteln, kennt HTML echte Listen-Elemente.
+        Jeder einzelne Punkt in einer Liste wird zwingend in ein <span class="code-pill">&lt;li&gt;...&lt;/li&gt;</span> (<em>List Item</em>) verpackt:
+      </p>
+
+      <div class="note-columns">
+        <div class="notebook-column col-blue">
+          <div class="col-title">• Ungeordnete Liste: <span class="code-pill">&lt;ul&gt;</span></div>
+          <p class="col-description"><em>Unordered List</em> – wenn die Reihenfolge egal ist (z. B. Hobbys, Zutaten, Navigationsmenü).</p>
+          <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>Robotik-AG<span class="tok-b">&lt;/</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>Fußball im Verein<span class="tok-b">&lt;/</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>Gitarre spielen<span class="tok-b">&lt;/</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>
+<span class="tok-b">&lt;/</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span></pre>
+          <div class="mini-browser">
+            <ul>
+              <li>Robotik-AG</li>
+              <li>Fußball im Verein</li>
+              <li>Gitarre spielen</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="notebook-column col-purple">
+          <div class="col-title">• Geordnete Liste: <span class="code-pill">&lt;ol&gt;</span></div>
+          <p class="col-description"><em>Ordered List</em> – wenn die Reihenfolge wichtig ist (z. B. Anleitung, Top-3-Ranking, Ablauf).</p>
+          <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">ol</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>Projektordner anlegen<span class="tok-b">&lt;/</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>index.html schreiben<span class="tok-b">&lt;/</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>Im Browser testen<span class="tok-b">&lt;/</span><span class="tok-t">li</span><span class="tok-b">&gt;</span>
+<span class="tok-b">&lt;/</span><span class="tok-t">ol</span><span class="tok-b">&gt;</span></pre>
+          <div class="mini-browser">
+            <ol>
+              <li>Projektordner anlegen</li>
+              <li>index.html schreiben</li>
+              <li>Im Browser testen</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.12rem; color: var(--ink-blue); margin: 1.4rem 0 0.5rem 0;">B) Hyperlinks (<span class="code-pill">&lt;a href="..."&gt;</span>): Das „H“ in HTML</h3>
+      <p>
+        Das Tag <span class="code-pill">&lt;a&gt;</span> steht für <strong>Anchor</strong> (Anker), das Pflichtattribut <span class="code-pill">href</span> für <em>Hypertext Reference</em> (Sprungziel).
+        Unterscheide genau zwischen <strong>internen</strong> und <strong>externen</strong> Links:
+      </p>
+
+      <div class="table-responsive">
+        <table class="sheet-calc-table" style="text-align: left;">
+          <thead>
+            <tr>
+              <th>Link-Art</th>
+              <th>HTML-Beispiel</th>
+              <th>Wichtige Regel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Interner Link</strong><br><span style="font-size: 0.85rem; color: #475569;">(eigene Unterseite)</span></td>
+              <td><span class="code-pill">&lt;a href="hobby.html"&gt;Mein Hobby&lt;/a&gt;</span></td>
+              <td>Nutzt einen <strong>relativen Pfad</strong> (nur den Dateinamen im selben Ordner). Groß-/Kleinschreibung muss exakt stimmen!</td>
+            </tr>
+            <tr>
+              <td><strong>Externer Link</strong><br><span style="font-size: 0.85rem; color: #475569;">(fremde Website)</span></td>
+              <td><span class="code-pill">&lt;a href="https://www.wikipedia.org" target="_blank"&gt;Wikipedia&lt;/a&gt;</span></td>
+              <td>Muss immer mit <span class="code-pill">https://</span> beginnen! Das optionale Attribut <span class="code-pill">target="_blank"</span> öffnet die Seite in einem neuen Tab.</td>
+            </tr>
+            <tr>
+              <td><strong>Navigation als Liste</strong><br><span style="font-size: 0.85rem; color: #475569;">(Best Practice)</span></td>
+              <td><span class="code-pill">&lt;ul&gt;&lt;li&gt;&lt;a href="index.html"&gt;Start&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</span></td>
+              <td>Zwiebelprinzip beachten: Erst <span class="code-pill">&lt;/a&gt;</span> schließen, dann <span class="code-pill">&lt;/li&gt;</span>, zuletzt <span class="code-pill">&lt;/ul&gt;</span>!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 3: BILDER, ORDNERSTRUKTUR & PFAD-TRAINER
+         ======================================================== -->
+    <section class="sheet-card" id="bilder-pfade">
+      <div class="task-title">
+        <span class="task-number">3</span>
+        <span>Bilder (<span class="code-pill">&lt;img&gt;</span>), Projektordner &amp; relative Pfade</span>
+      </div>
+
+      <p>
+        Ein Bild wird mit dem <strong>leeren Tag</strong> <span class="code-pill">&lt;img&gt;</span> (<em>Image</em> – kein End-Tag!) eingebunden.
+        Es benötigt <strong>zwei Pflichtattribute</strong>:
+      </p>
+      <ul class="rule-list" style="margin-bottom: 1rem;">
+        <li><span class="code-pill">src="..."</span> (<em>Source</em>): Der relative Pfad zur Bilddatei, z. B. <span class="code-pill">bilder/roboter.svg</span>.</li>
+        <li><span class="code-pill">alt="..."</span> (<em>Alternative Text</em>): Kurze Bildbeschreibung. Sie wird vorgelesen (Barrierefreiheit) und erscheint, falls die Bilddatei nicht geladen werden kann.</li>
+        <li>Optional (bis CSS kommt): <span class="code-pill">width="260"</span> begrenzt die Bildbreite in Pixeln (die Höhe passt der Browser automatisch proportional an).</li>
+      </ul>
+
+      <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">img</span> <span class="tok-a">src</span>=<span class="tok-v">"bilder/roboter.svg"</span> <span class="tok-a">alt</span>=<span class="tok-v">"Selbst gebauter Schulroboter"</span> <span class="tok-a">width</span>=<span class="tok-v">"240"</span><span class="tok-b">&gt;</span></pre>
+
+      <h3 style="font-size: 1.1rem; color: var(--ink-blue); margin: 1.25rem 0 0.5rem 0;">
+        Saubere Ordnerstruktur (wichtig für Notepad++ &amp; dein Abschlussprojekt)
+      </h3>
+
+      <div class="folder-grid">
+        <div class="folder-tree">
+          <div><span class="ft-dir">mein-projekt/</span></div>
+          <div>├── <span class="ft-html">index.html</span> <span class="ft-note">(Startseite)</span></div>
+          <div>├── <span class="ft-html">hobby.html</span> <span class="ft-note">(Unterseite)</span></div>
+          <div>└── <span class="ft-dir">bilder/</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="ft-img">roboter.svg</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="ft-img">schule.svg</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="ft-img">fussball.svg</span></div>
+        </div>
+
+        <div class="insight-card card-blue" style="margin: 0;">
+          <div style="font-weight: 700; color: #1e3a8a; margin-bottom: 6px;">4 goldene Praxis-Regeln für Dateien &amp; Bilder</div>
+          <ul class="rule-list" style="margin-top: 0;">
+            <li><strong>Startseite = <span class="code-pill">index.html</span>:</strong> Jedes Projekt startet mit genau dieser Datei.</li>
+            <li><strong>Dateinamen:</strong> Immer <strong>kleinschreiben</strong>, <strong>keine Leerzeichen</strong> und <strong>keine Umlaute</strong> (<span class="code-pill">ueber-mich.html</span> statt <em>Über Mich!.html</em>).</li>
+            <li><strong>Niemals Windows-Laufwerke (<span class="code-pill">C:\Users\...</span>):</strong> Sonst sind deine Bilder auf jedem anderen PC oder im Web sofort kaputt! Nutze immer relative Pfade mit Schrägstrich <span class="code-pill">/</span>.</li>
+            <li><strong>Urheberrecht:</strong> Kopiere keine zufälligen Google-Bilder! Nutze eigene Fotos oder freie Plattformen (z. B. Pixabay, Unsplash) und notiere die Quelle.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- INTERAKTIVER PFAD-TRAINER -->
+      <div class="trainer-box" id="pathTrainer">
+        <div class="trainer-progress">
+          <div>
+            <span class="auftrag-badge">Pfad-Detektiv</span>
+            <strong style="color: #1e3a8a; margin-left: 6px;">Trainiere relative Pfade (4 Fälle)</strong>
+          </div>
+          <div class="trainer-step-pills" id="trainerPills">
+            <button type="button" class="trainer-pill active" onclick="loadTrainerCase(0)">Fall 1</button>
+            <button type="button" class="trainer-pill" onclick="loadTrainerCase(1)">Fall 2</button>
+            <button type="button" class="trainer-pill" onclick="loadTrainerCase(2)">Fall 3</button>
+            <button type="button" class="trainer-pill" onclick="loadTrainerCase(3)">Fall 4</button>
+          </div>
+        </div>
+
+        <p id="trainerQuestion" style="font-weight: 700; color: #0f172a; font-size: 1rem;"></p>
+        <div class="trainer-options" id="trainerOptions"></div>
+        <div class="trainer-feedback" id="trainerFeedback"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 4: MULTI-PAGE LIVE-HTML-LABOR
+         ======================================================== -->
+    <section class="sheet-card" id="labor">
+      <div class="task-title">
+        <span class="task-number">4</span>
+        <span>Live-HTML-Labor: Deine erste 2-Seiten-Website bauen</span>
+      </div>
+
+      <p style="margin-bottom: 0.85rem;">
+        In diesem Labor verwaltest du <strong>zwei echte HTML-Dateien gleichzeitig</strong> (<span class="code-pill">index.html</span> und <span class="code-pill">hobby.html</span>).
+        Klickst du rechts in der Vorschau auf einen internen Link wie <span class="code-pill">hobby.html</span>, wechselt die Vorschau live auf deine zweite Seite!
+        Zudem liegen vier Beispielbilder im virtuellen Ordner <span class="code-pill">bilder/</span> bereit.
+      </p>
+
+      <div class="auftrag-box">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Praxisauftrag</span>
+          <span class="auftrag-title">Bearbeite die Aufgaben im 2-Seiten-Labor</span>
+        </div>
+        <ol class="step-list">
+          <li><strong>Aufgabe A (Verstehen &amp; Klicken):</strong> Teste <em>„1. Demo: 2-Seiten-Website“</em>. Klicke in der Vorschau auf die Navigationslinks zwischen Startseite und Hobby-Seite und schau dir an, wie die Dateitabs oben aufgebaut sind.</li>
+          <li><strong>Aufgabe B (Fehler-Detektiv):</strong> Lade <em>„2. Fehler-Code (5 Fehler)“</em> und repariere alle 5 typischen Fehler (Liste ohne <span class="code-pill">&lt;li&gt;</span>, falscher Bildpfad, fehlender <span class="code-pill">alt</span>-Text, fehlendes <span class="code-pill">https://</span>, vergessenes <span class="code-pill">&lt;/a&gt;</span>).</li>
+          <li><strong>Aufgabe C (Eigene Mini-Website):</strong> Lade <em>„3. Eigene 2-Seiten-Website“</em> und baue beide Dateien (<span class="code-pill">index.html</span> &amp; <span class="code-pill">hobby.html</span>) so aus, dass alle 6 Kontroll-Badges unten grün werden. Speichere anschließend beide Dateien als <span class="code-pill">.html</span> ab (und teste sie ggf. lokal in Notepad++).</li>
+        </ol>
+      </div>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-presets">
+            <button type="button" class="btn-lab active" data-preset="0" onclick="loadPreset(0)">1. Demo: 2-Seiten-Website</button>
+            <button type="button" class="btn-lab" data-preset="1" onclick="loadPreset(1)">2. Fehler-Code (5 Fehler)</button>
+            <button type="button" class="btn-lab" data-preset="2" onclick="loadPreset(2)">3. Eigene 2-Seiten-Website</button>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-lab" onclick="resetCurrentPreset()">Zurücksetzen</button>
+            <button type="button" class="btn-lab btn-lab-primary" id="downloadActiveBtn" onclick="downloadActiveFile()">index.html speichern</button>
+          </div>
+        </div>
+
+        <div class="file-tabs-bar">
+          <div class="file-tabs-left">
+            <button type="button" class="file-tab-btn active" data-file="index.html" onclick="switchEditorFile('index.html')">index.html</button>
+            <button type="button" class="file-tab-btn" data-file="hobby.html" onclick="switchEditorFile('hobby.html')">hobby.html</button>
+          </div>
+          <div class="asset-chips">
+            <strong>Verfügbare Bilder:</strong>
+            <span class="asset-chip">bilder/roboter.svg</span>
+            <span class="asset-chip">bilder/fussball.svg</span>
+            <span class="asset-chip">bilder/schule.svg</span>
+            <span class="asset-chip">bilder/gitarre.svg</span>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span id="editorFileLabel">Quelltext: index.html</span>
+              <span style="font-weight: 500; color: #64748b;">Tab = 2 Leerzeichen</span>
+            </div>
+            <textarea id="htmlEditor" spellcheck="false" aria-label="HTML Quelltext Editor"></textarea>
+          </div>
+
+          <div class="lab-pane pane-preview">
+            <div class="lab-pane-head">
+              <span>Live-Browser</span>
+              <span class="lab-tab-title" id="previewAddressBar">mein-projekt/index.html</span>
+            </div>
+            <iframe id="htmlPreview" sandbox="allow-scripts" title="Live Browser Vorschau"></iframe>
+            <div class="preview-status">
+              <span id="previewTabInfo">Tab-Titel: Startseite</span>
+              <span id="previewClickLog">Tipp: Klicke auf deine internen Links in der Vorschau!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="check-strip" id="structureChecks">
+          <span class="check-pill" id="chk-list">Liste (ul/ol + li)</span>
+          <span class="check-pill" id="chk-intlink">Interner Link zu hobby.html</span>
+          <span class="check-pill" id="chk-extlink">Externer Link (https://)</span>
+          <span class="check-pill" id="chk-img">Bild mit gültigem src-Pfad</span>
+          <span class="check-pill" id="chk-alt">Bild hat alt-Text</span>
+          <span class="check-pill" id="chk-backlink">Rück-Link in hobby.html</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 5: VERSTÄNDNIS-CHECK & MERKHEFT-SICHERUNG
+         ======================================================== -->
+    <section class="sheet-card" id="sicherung">
+      <div class="task-title">
+        <span class="task-number">5</span>
+        <span>Verständnis-Check &amp; Merkheft-Sicherung</span>
+      </div>
+
+      <p>
+        Prüfe dein Verständnis an vier typischen Praxis- und Fachgesprächsfragen, bevor du den Merksatz übernimmst.
+      </p>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">1</span> Warum funktioniert <code>&lt;a href="www.wikipedia.org"&gt;Wikipedia&lt;/a&gt;</code> nicht als externer Link?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> Ohne das Protokoll <span class="code-pill">https://</span> hält der Browser <code>www.wikipedia.org</code> für eine lokale Datei in deinem eigenen Projektordner (relativer Pfad) und zeigt einen Fehler an. Korrekt: <span class="code-pill">&lt;a href="https://www.wikipedia.org"&gt;Wikipedia&lt;/a&gt;</span>.
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">2</span> Ein Team schreibt <code>&lt;img src="C:\Users\Lisa\Desktop\foto.jpg" alt="Team"&gt;</code>. Auf Lisas PC klappt es, bei der Abgabe nicht. Warum?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> Das ist ein <strong>absoluter lokaler Windows-Pfad</strong>, der nur auf genau diesem einen Rechner existiert. Stattdessen gehört das Foto in den Projektordner (z. B. in <span class="code-pill">bilder/foto.jpg</span>) und wird über einen <strong>relativen Pfad</strong> eingebunden: <span class="code-pill">&lt;img src="bilder/foto.jpg" alt="Team"&gt;</span>.
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">3</span> Welche zwei wichtigen Aufgaben erfüllt das <code>alt</code>-Attribut im <code>&lt;img&gt;</code>-Tag?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> Erstens lesen Vorleseprogramme (Screenreader) den <span class="code-pill">alt</span>-Text für sehbehinderte Menschen vor (Barrierefreiheit). Zweitens zeigt der Browser diesen Text als Ersatz an, wenn das Bild z. B. wegen eines Tippfehlers im Pfad oder einer langsamen Verbindung nicht geladen werden kann.
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">4</span> Was ist falsch an <code>&lt;ul&gt;&lt;a href="hobby.html"&gt;Hobby&lt;/a&gt;&lt;/ul&gt;</code>?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> Innerhalb von <span class="code-pill">&lt;ul&gt;</span> (und <span class="code-pill">&lt;ol&gt;</span>) dürfen direkt nur Listenpunkte <span class="code-pill">&lt;li&gt;...&lt;/li&gt;</span> stehen! Der Link gehört in das <span class="code-pill">&lt;li&gt;</span>-Element:<br>
+          <span class="code-pill">&lt;ul&gt;&lt;li&gt;&lt;a href="hobby.html"&gt;Hobby&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;</span>.
+        </div>
+      </div>
+
+      <!-- VERBINDLICHE MERKBOX IM SCHULSTANDARD -->
+      <div class="merke-box">
+        <div class="merke-tag">MERKE</div>
+        <div class="merke-title">Attribute, Listen, Hyperlinks &amp; Bilder in HTML</div>
+        <div class="merke-content">
+          <p style="margin-bottom: 0.6rem;">
+            <strong>1. HTML-Attribute:</strong> Zusatzinformationen stehen immer im <strong>öffnenden Tag</strong> in der Form <span class="code-pill">name="wert"</span> und werden im schließenden Tag nicht wiederholt.
+          </p>
+          <p style="margin-bottom: 0.6rem;">
+            <strong>2. Listen:</strong> Ungeordnete Aufzählungen mit <span class="code-pill">&lt;ul&gt;</span> (Punkte), geordnete Rangfolgen mit <span class="code-pill">&lt;ol&gt;</span> (Nummern). Jeder einzelne Eintrag steht zwingend in <span class="code-pill">&lt;li&gt;...&lt;/li&gt;</span>.
+          </p>
+          <p style="margin-bottom: 0.6rem;">
+            <strong>3. Hyperlinks (<span class="code-pill">&lt;a&gt;</span>):</strong> Das Attribut <span class="code-pill">href</span> bestimmt das Ziel – bei internen Seiten ein relativer Dateiname (<span class="code-pill">hobby.html</span>), bei externen Seiten immer vollständig mit <span class="code-pill">https://...</span> (optional <span class="code-pill">target="_blank"</span> für einen neuen Tab).
+          </p>
+          <p style="margin-bottom: 0;">
+            <strong>4. Bilder (<span class="code-pill">&lt;img&gt;</span>) &amp; Ordnerstruktur:</strong> Leeres Tag mit den Pflichtattributen <span class="code-pill">src</span> (relativer Pfad, z. B. <span class="code-pill">bilder/foto.jpg</span>) und <span class="code-pill">alt</span> (Bildbeschreibung). Dateinamen immer kleinschreiben, ohne Leerzeichen und ohne Umlaute – die Startseite heißt stets <span class="code-pill">index.html</span>.
+          </p>
+        </div>
+      </div>
+
+      <div class="future-note">
+        <strong>Ausblick auf Modul 3:</strong> Im nächsten Schritt bringen wir professionelle Ordnung in unseren <span class="code-pill">&lt;body&gt;</span> – mit <strong>semantischen Bereichen</strong> (<span class="code-pill">&lt;header&gt;</span>, <span class="code-pill">&lt;nav&gt;</span>, <span class="code-pill">&lt;main&gt;</span>, <span class="code-pill">&lt;section&gt;</span>, <span class="code-pill">&lt;footer&gt;</span>) und <strong>Tabellen</strong> (<span class="code-pill">&lt;table&gt;</span>), als perfektes Fundament für CSS!
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* ========================================================================
+       PHASE 3: INTERAKTIVER PFAD-TRAINER
+       ======================================================================== */
+    const trainerCases = [
+      {
+        question: 'Fall 1: Du bearbeitest "index.html" und möchtest das Bild "roboter.svg" aus dem Unterordner "bilder" einbinden. Welcher Code ist korrekt?',
+        options: [
+          '<img src="roboter.svg" alt="Schulroboter">',
+          '<img src="bilder/roboter.svg" alt="Schulroboter">',
+          '<img src="C:\\mein-projekt\\bilder\\roboter.svg" alt="Schulroboter">'
+        ],
+        correct: 1,
+        okMsg: 'Richtig! Von index.html aus gehst du zuerst in den Unterordner "bilder/" und dann zur Datei "roboter.svg".',
+        errMsg: 'Nicht ganz: Ohne "bilder/" sucht der Browser direkt neben index.html, und ein Windows-Laufwerkspfad (C:\\...) funktioniert auf anderen Geräten nicht.'
+      },
+      {
+        question: 'Fall 2: Du bist in "hobby.html" (liegt direkt neben "index.html") und willst einen Rück-Link zur Startseite setzen. Was schreibst du?',
+        options: [
+          '<a href="index.html">Zurück zur Startseite</a>',
+          '<a src="index.html">Zurück zur Startseite</a>',
+          '<a href="https://index.html">Zurück zur Startseite</a>'
+        ],
+        correct: 0,
+        okMsg: 'Korrekt! Beide Dateien liegen im selben Ordner, daher reicht der relative Dateiname im Attribut href.',
+        errMsg: 'Achtung: Links nutzen das Attribut href (nicht src), und für lokale Dateien im Projektordner darf kein https:// davorstehen.'
+      },
+      {
+        question: 'Fall 3: Welcher Dateiname folgt den Profi-Regeln für eine neue Unterseite „Über unsere AG“?',
+        options: [
+          'Über unsere AG.html',
+          'ueber-unsere-ag.html',
+          'Ueber_Unsere_AG!.HTML'
+        ],
+        correct: 1,
+        okMsg: 'Perfekt! Kleinbuchstaben, keine Umlaute, keine Leerzeichen oder Sonderzeichen – so gibt es auf keinem Webserver Probleme.',
+        errMsg: 'Vermeide Leerzeichen, Umlaute (ä/ö/ü), Sonderzeichen (!) und Großbuchstaben in Dateinamen. Bindestriche wie in "ueber-unsere-ag.html" sind Standard.'
+      },
+      {
+        question: 'Fall 4 (Knobel-Bonus): Angenommen eine Seite liegt im Unterordner "seiten/kontakt.html". Wie verlinkt man von dort eine Ebene höher zurück auf "index.html"?',
+        options: [
+          '<a href="index.html">Startseite</a>',
+          '<a href="../index.html">Startseite</a>',
+          '<a href="bilder/index.html">Startseite</a>'
+        ],
+        correct: 1,
+        okMsg: 'Stark gelöst! Die zwei Punkte "../" bedeuten im Dateisystem: „Gehe genau einen Ordner nach oben“.',
+        errMsg: 'Tipp: Mit "../" springt man aus einem Unterordner eine Ebene nach oben zurück ins Hauptverzeichnis.'
+      }
+    ];
+
+    const solvedCases = new Set();
+    let currentTrainerIdx = 0;
+
+    function loadTrainerCase(idx) {
+      currentTrainerIdx = idx;
+      const item = trainerCases[idx];
+      document.getElementById('trainerQuestion').textContent = item.question;
+
+      const optContainer = document.getElementById('trainerOptions');
+      optContainer.innerHTML = '';
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'trainer-opt-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkTrainerAnswer(i);
+        optContainer.appendChild(btn);
+      });
+
+      const fb = document.getElementById('trainerFeedback');
+      fb.className = 'trainer-feedback';
+      fb.textContent = '';
+
+      updateTrainerPills();
+    }
+
+    function checkTrainerAnswer(choiceIdx) {
+      const item = trainerCases[currentTrainerIdx];
+      const btns = document.querySelectorAll('#trainerOptions .trainer-opt-btn');
+      const fb = document.getElementById('trainerFeedback');
+
+      btns.forEach((b, i) => {
+        b.classList.remove('opt-correct', 'opt-wrong');
+        if (i === choiceIdx) {
+          b.classList.add(i === item.correct ? 'opt-correct' : 'opt-wrong');
+        }
+      });
+
+      if (choiceIdx === item.correct) {
+        solvedCases.add(currentTrainerIdx);
+        fb.className = 'trainer-feedback show-ok';
+        fb.textContent = item.okMsg;
+      } else {
+        fb.className = 'trainer-feedback show-err';
+        fb.textContent = item.errMsg;
+      }
+      updateTrainerPills();
+    }
+
+    function updateTrainerPills() {
+      document.querySelectorAll('#trainerPills .trainer-pill').forEach((pill, i) => {
+        pill.classList.toggle('active', i === currentTrainerIdx);
+        pill.classList.toggle('solved', solvedCases.has(i) && i !== currentTrainerIdx);
+      });
+    }
+
+    /* ========================================================================
+       PHASE 4: MULTI-PAGE LIVE-HTML-LABOR MIT VIRTUELLEN BEISPIELBILDERN
+       ======================================================================== */
+    function svgDataUri(svgStr) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr.trim());
+    }
+
+    const virtualImages = {
+      'bilder/roboter.svg': svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160">
+          <rect width="260" height="160" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="3"/>
+          <line x1="130" y1="22" x2="130" y2="38" stroke="#1e3a8a" stroke-width="4"/>
+          <circle cx="130" cy="18" r="6" fill="#dc2626"/>
+          <rect x="92" y="38" width="76" height="52" rx="10" fill="#1e3a8a"/>
+          <circle cx="114" cy="60" r="7" fill="#fef08a"/>
+          <circle cx="146" cy="60" r="7" fill="#fef08a"/>
+          <rect x="112" y="74" width="36" height="6" rx="3" fill="#93c5fd"/>
+          <rect x="82" y="96" width="96" height="44" rx="8" fill="#2563eb"/>
+          <rect x="108" y="108" width="44" height="20" rx="4" fill="#dbeafe"/>
+          <text x="130" y="122" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#1e3a8a" text-anchor="middle">AG-BOT</text>
+        </svg>
+      `),
+      'bilder/fussball.svg': svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160">
+          <rect width="260" height="160" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="3"/>
+          <line x1="130" y1="12" x2="130" y2="148" stroke="#a7f3d0" stroke-width="3"/>
+          <circle cx="130" cy="80" r="46" fill="#ffffff" stroke="#0f172a" stroke-width="4"/>
+          <polygon points="130,54 150,68 142,92 118,92 110,68" fill="#0f172a"/>
+          <line x1="130" y1="54" x2="130" y2="34" stroke="#0f172a" stroke-width="3"/>
+          <line x1="150" y1="68" x2="172" y2="62" stroke="#0f172a" stroke-width="3"/>
+          <line x1="142" y1="92" x2="158" y2="112" stroke="#0f172a" stroke-width="3"/>
+          <line x1="118" y1="92" x2="102" y2="112" stroke="#0f172a" stroke-width="3"/>
+          <line x1="110" y1="68" x2="88" y2="62" stroke="#0f172a" stroke-width="3"/>
+        </svg>
+      `),
+      'bilder/schule.svg': svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160">
+          <rect width="260" height="160" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+          <polygon points="130,22 48,64 212,64" fill="#1e3a8a"/>
+          <rect x="60" y="64" width="140" height="74" fill="#ffffff" stroke="#1e3a8a" stroke-width="3"/>
+          <rect x="116" y="100" width="28" height="38" fill="#2563eb"/>
+          <rect x="74" y="76" width="24" height="20" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="162" y="76" width="24" height="20" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="74" y="106" width="24" height="20" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="162" y="106" width="24" height="20" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+          <circle cx="130" cy="48" r="9" fill="#fef08a"/>
+        </svg>
+      `),
+      'bilder/gitarre.svg': svgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160">
+          <rect width="260" height="160" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="3"/>
+          <circle cx="96" cy="96" r="36" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+          <circle cx="128" cy="76" r="24" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+          <circle cx="106" cy="90" r="11" fill="#451a03"/>
+          <rect x="142" y="54" width="70" height="12" transform="rotate(-28 142 54)" fill="#78350f"/>
+          <rect x="200" y="22" width="20" height="18" rx="3" transform="rotate(-28 200 22)" fill="#451a03"/>
+        </svg>
+      `)
+    };
+
+    const presets = [
+      // Preset 0: Saubere 2-Seiten-Demo
+      {
+        'index.html': `<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Startseite – Meine Website</title>
+  </head>
+  <body>
+    <h1>Willkommen auf meiner Website</h1>
+    <ul>
+      <li><a href="index.html">Startseite</a></li>
+      <li><a href="hobby.html">Mein Hobby</a></li>
+    </ul>
+    <hr>
+    <p>Schön, dass du da bist! Hier stelle ich unsere <strong>Schule</strong> und mein Hobby vor.</p>
+    <img src="bilder/schule.svg" alt="Skizze eines Schulgebäudes" width="220">
+    <h2>Meine Top-3-Fächer</h2>
+    <ol>
+      <li>Informatik (Diff-10)</li>
+      <li>Mathematik</li>
+      <li>Sport</li>
+    </ol>
+    <p>Mehr Infos zu HTML findest du bei <a href="https://www.wikipedia.org" target="_blank">Wikipedia</a>.</p>
+  </body>
+</html>`,
+        'hobby.html': `<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Mein Hobby – Robotik-AG</title>
+  </head>
+  <body>
+    <h1>Mein Hobby: Robotik-AG</h1>
+    <ul>
+      <li><a href="index.html">Zurück zur Startseite</a></li>
+      <li><a href="hobby.html">Mein Hobby</a></li>
+    </ul>
+    <hr>
+    <p>Jeden Donnerstag bauen und programmieren wir kleine Roboter.</p>
+    <img src="bilder/roboter.svg" alt="Unser selbst gebauter AG-Roboter" width="220">
+    <h2>Was wir dabei lernen</h2>
+    <ul>
+      <li>Sensoren auslesen</li>
+      <li>Sauberen Code schreiben</li>
+      <li>Im Team testen und verbessern</li>
+    </ul>
+  </body>
+</html>`
+      },
+      // Preset 1: Fehler-Code (5 typische Fehler)
+      {
+        'index.html': `<!-- Aufgabe B: Finde und korrigiere alle 5 Fehler in index.html! -->
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Fehler-Detektiv Modul 2</title>
+  </head>
+  <body>
+    <h1>Unser Schul-Sporttag</h1>
+    <!-- Fehler 1: Listenpunkte fehlen -->
+    <ul>
+      <a href="hobby.html">Zu meinem Hobby</a>
+    </ul>
+    <hr>
+    <!-- Fehler 2 & 3: Falscher Ordnername im Bildpfad + alt-Attribut fehlt -->
+    <img src="bild/fussball.svg" width="200">
+    <h2>Hilfreiche Links</h2>
+    <!-- Fehler 4: Protokoll https:// fehlt -->
+    <p>Nachschlagen bei <a href="www.wikipedia.org" target="_blank">Wikipedia</a>.</p>
+    <!-- Fehler 5: Schließendes Tag fehlt beim Link -->
+    <p>Lies auch <a href="hobby.html">meine zweite Seite für weitere Infos.</p>
+  </body>
+</html>`,
+        'hobby.html': `<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Zweite Seite</title>
+  </head>
+  <body>
+    <h1>Zweite Seite erreicht!</h1>
+    <p>Super, dein interner Link funktioniert.</p>
+    <p><a href="index.html">Zurück zur Startseite</a></p>
+  </body>
+</html>`
+      },
+      // Preset 2: Eigene 2-Seiten-Website (Starter)
+      {
+        'index.html': `<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Meine Startseite</title>
+  </head>
+  <body>
+    <h1>Über mich</h1>
+    <!-- Ergänze hier eine Liste (ul) mit Links zu index.html und hobby.html -->
+    <p>Willkommen auf meiner eigenen Mini-Website!</p>
+
+    <!-- Füge ein Bild aus bilder/ (z. B. bilder/schule.svg) mit alt-Text ein -->
+
+    <!-- Ergänze eine geordnete Liste (ol) mit deinen Top 3 und einen externen Link (https://...) -->
+  </body>
+</html>`,
+        'hobby.html': `<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Mein Hobby</title>
+  </head>
+  <body>
+    <h1>Mein Lieblingshobby</h1>
+    <!-- Vergiss nicht den Rück-Link zu index.html! -->
+    <p>Hier stelle ich mein Hobby genauer vor.</p>
+  </body>
+</html>`
+      }
+    ];
+
+    let currentPresetIdx = 0;
+    let currentEditorFile = 'index.html';
+    let currentPreviewFile = 'index.html';
+    let workspaceFiles = {};
+
+    const editor = document.getElementById('htmlEditor');
+    const preview = document.getElementById('htmlPreview');
+
+    function clonePreset(idx) {
+      return {
+        'index.html': presets[idx]['index.html'],
+        'hobby.html': presets[idx]['hobby.html']
+      };
+    }
+
+    function renderPreviewFile(filename) {
+      currentPreviewFile = filename;
+      let code = workspaceFiles[filename] || '';
+
+      // Virtuelle Beispielbilder durch Inline-SVG-Data-URIs ersetzen
+      Object.keys(virtualImages).forEach((relPath) => {
+        const escaped = relPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('src\\s*=\\s*(["\'])' + escaped + '\\1', 'gi');
+        code = code.replace(re, 'src="' + virtualImages[relPath] + '"');
+      });
+
+      // Kleines Klick-Skript injizieren, damit interne Links zwischen index.html und hobby.html live funktionieren
+      const navScript = `<script>
+        document.addEventListener('click', function(e) {
+          var a = e.target.closest('a');
+          if (!a) return;
+          var href = (a.getAttribute('href') || '').trim();
+          if (href === 'index.html' || href === 'hobby.html') {
+            e.preventDefault();
+            window.parent.postMessage({ type: 'lab-nav', target: href }, '*');
+          } else if (/^https?:\\/\\//i.test(href)) {
+            e.preventDefault();
+            window.parent.postMessage({ type: 'lab-ext', target: href }, '*');
+          } else {
+            e.preventDefault();
+            window.parent.postMessage({ type: 'lab-err', target: href }, '*');
+          }
+        });
+      <\/script>`;
+
+      const rendered = /<\/body>/i.test(code)
+        ? code.replace(/<\/body>/i, navScript + '</body>')
+        : code + navScript;
+
+      preview.srcdoc = rendered;
+
+      const titleMatch = code.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const tabText = titleMatch && titleMatch[1].trim() ? titleMatch[1].trim() : 'Unbenannt';
+      document.getElementById('previewAddressBar').textContent = 'mein-projekt/' + filename;
+      document.getElementById('previewTabInfo').textContent = 'Tab-Titel: ' + tabText;
+    }
+
+    window.addEventListener('message', function (e) {
+      if (!e.data || typeof e.data !== 'object') return;
+      const logEl = document.getElementById('previewClickLog');
+      if (e.data.type === 'lab-nav') {
+        renderPreviewFile(e.data.target);
+        logEl.textContent = 'Interner Link geöffnet: ' + e.data.target;
+      } else if (e.data.type === 'lab-ext') {
+        logEl.textContent = 'Externer Link erkannt (' + e.data.target + ') – im echten Browser öffnet sich die Website.';
+      } else if (e.data.type === 'lab-err') {
+        logEl.textContent = 'Achtung: Ziel "' + e.data.target + '" existiert nicht im Projekt (fehlt https:// oder Tippfehler?).';
+      }
+    });
+
+    function runStructureChecks() {
+      const idxCode = workspaceFiles['index.html'] || '';
+      const hobCode = workspaceFiles['hobby.html'] || '';
+      const allCode = idxCode + '\n' + hobCode;
+
+      const hasList = /<(ul|ol)[^>]*>[\s\S]*?<li[^>]*>[\s\S]*?<\/li>[\s\S]*?<\/\1>/i.test(allCode);
+      const hasIntLink = /<a[^>]+href\s*=\s*["']hobby\.html["'][^>]*>[\s\S]*?<\/a>/i.test(idxCode);
+      const hasExtLink = /<a[^>]+href\s*=\s*["']https:\/\/[^"']+["'][^>]*>[\s\S]*?<\/a>/i.test(allCode);
+      const validPaths = Object.keys(virtualImages);
+      const imgTags = allCode.match(/<img\b[^>]*>/gi) || [];
+      const hasValidImg = imgTags.some((tag) => {
+        const m = tag.match(/src\s*=\s*["']([^"']+)["']/i);
+        return m && validPaths.includes(m[1].trim());
+      });
+      const hasAlt = imgTags.some((tag) => /alt\s*=\s*["'][^"']{2,}["']/i.test(tag));
+      const hasBackLink = /<a[^>]+href\s*=\s*["']index\.html["'][^>]*>[\s\S]*?<\/a>/i.test(hobCode);
+
+      setCheck('chk-list', hasList);
+      setCheck('chk-intlink', hasIntLink);
+      setCheck('chk-extlink', hasExtLink);
+      setCheck('chk-img', hasValidImg);
+      setCheck('chk-alt', hasAlt);
+      setCheck('chk-backlink', hasBackLink);
+    }
+
+    function setCheck(id, ok) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('ok', ok);
+    }
+
+    function switchEditorFile(filename) {
+      currentEditorFile = filename;
+      editor.value = workspaceFiles[filename] || '';
+      document.getElementById('editorFileLabel').textContent = 'Quelltext: ' + filename;
+      document.getElementById('downloadActiveBtn').textContent = filename + ' speichern';
+      document.querySelectorAll('.file-tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.file === filename);
+      });
+      renderPreviewFile(filename);
+      runStructureChecks();
+    }
+
+    function loadPreset(idx) {
+      currentPresetIdx = idx;
+      workspaceFiles = clonePreset(idx);
+      document.querySelectorAll('.lab-presets .btn-lab').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      document.getElementById('previewClickLog').textContent = 'Tipp: Klicke auf deine internen Links in der Vorschau!';
+      switchEditorFile('index.html');
+    }
+
+    function resetCurrentPreset() {
+      workspaceFiles = clonePreset(currentPresetIdx);
+      switchEditorFile(currentEditorFile);
+    }
+
+    function downloadActiveFile() {
+      const code = workspaceFiles[currentEditorFile] || '';
+      const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentEditorFile;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    editor.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 2;
+        workspaceFiles[currentEditorFile] = this.value;
+        renderPreviewFile(currentEditorFile);
+        runStructureChecks();
+      }
+    });
+
+    editor.addEventListener('input', function () {
+      workspaceFiles[currentEditorFile] = this.value;
+      renderPreviewFile(currentEditorFile);
+      runStructureChecks();
+    });
+
+    /* ========================================================================
+       PHASE 5: KLAPP-ANTWORTEN
+       ======================================================================== */
+    function toggleAnswer(btn) {
+      const panel = btn.closest('.question-card').querySelector('.answer-panel');
+      const isOpen = panel.classList.toggle('open');
+      btn.textContent = isOpen ? 'Antwort verbergen' : 'Antwort & Erklärung aufdecken';
+    }
+
+    /* Initialisierung */
+    loadTrainerCase(0);
+    loadPreset(0);
+  </script>
+</body>
+</html>
