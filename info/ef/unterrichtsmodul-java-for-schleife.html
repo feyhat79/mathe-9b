@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Zählschleifen mit for &amp; Primzahlen | Informatik EF</title>
+
+  <!-- Google Fonts: JetBrains Mono für Codeblöcke -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX für mathematische Formeln -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script>
+    function triggerKaTeX() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(triggerKaTeX, 30);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', triggerKaTeX);
+    } else {
+      triggerKaTeX();
+    }
+    window.addEventListener('load', triggerKaTeX);
+  </script>
+
+  <!-- Zentrales Web-Modul Stylesheet (Schulheft- & Tafel-Design) -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --border-soft: #cbd5e1;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 2rem auto 0 auto;
+      padding: 0 1.25rem 5rem 1.25rem;
+    }
+
+    .sheet-card h2 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-top: 0;
+      margin-bottom: 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 2px solid #dbeafe;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Quelltext-Blöcke */
+    pre.code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1.2rem 1.4rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 1.15rem 0;
+      border: 1px solid #334155;
+    }
+    .code-comment { color: #94a3b8; font-style: italic; }
+    .code-keyword { color: #f472b6; font-weight: 700; }
+    .code-type { color: #60a5fa; font-weight: 700; }
+    .code-method { color: #34d399; }
+    .code-string { color: #fde047; }
+    .code-num { color: #fb923c; font-weight: 700; }
+    .code-param { color: #38bdf8; font-weight: 700; }
+    .code-bool { color: #c084fc; font-weight: 700; }
+    .code-start { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; padding: 1px 4px; border-radius: 3px; }
+    .code-cond  { background: rgba(74, 222, 128, 0.22); color: #86efac; padding: 1px 4px; border-radius: 3px; }
+    .code-step  { background: rgba(251, 146, 60, 0.22); color: #fdba74; padding: 1px 4px; border-radius: 3px; }
+
+    .code-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.87em;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+
+    /* Auftrags- & Diagnoseboxen (Allseitig geschlossen, kein border-left) */
+    .auftrag-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.25rem 0;
+    }
+    .auftrag-box.error-box {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+    }
+    .auftrag-box.success-box {
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+    }
+    .auftrag-box.info-box {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+    }
+    .auftrag-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .auftrag-badge {
+      background: var(--ink-blue);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+    .error-box .auftrag-badge { background: #dc2626; }
+    .success-box .auftrag-badge { background: #059669; }
+    .info-box .auftrag-badge { background: #2563eb; }
+
+    .auftrag-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink-blue);
+    }
+    .error-box .auftrag-title { color: #991b1b; }
+    .success-box .auftrag-title { color: #065f46; }
+    .info-box .auftrag-title { color: #1e3a8a; }
+
+    /* Anatomie-Kacheln (Start / Bedingung / Schritt) */
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 1.15rem 0;
+    }
+    @media (max-width: 768px) {
+      .anatomy-grid { grid-template-columns: 1fr; }
+    }
+    .anatomy-tile {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      background: #ffffff;
+    }
+    .anatomy-tile.t-start { background: #f0f9ff; border-color: #bae6fd; }
+    .anatomy-tile.t-cond  { background: #ecfdf5; border-color: #a7f3d0; }
+    .anatomy-tile.t-step  { background: #fff7ed; border-color: #fed7aa; }
+    .anatomy-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+    .t-start .anatomy-tag { background: #0284c7; color: #fff; }
+    .t-cond  .anatomy-tag { background: #059669; color: #fff; }
+    .t-step  .anatomy-tag { background: #ea580c; color: #fff; }
+
+    /* Schritt-für-Schritt-Kreislauf */
+    .cycle-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 1.1rem 0;
+    }
+    @media (max-width: 768px) {
+      .cycle-steps { grid-template-columns: 1fr 1fr; }
+    }
+    .cycle-step {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.85rem 0.95rem;
+      font-size: 0.91rem;
+    }
+    .cycle-num {
+      display: inline-block;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* Vergleichstabelle */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.94rem;
+    }
+    .compare-table th {
+      background: var(--ink-blue);
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--ink-blue);
+      font-weight: 700;
+    }
+    .compare-table td {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+      background: #ffffff;
+    }
+    .compare-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Live-Labor: Schleifen-Simulator */
+    .lab-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 1rem 0 1.25rem 0;
+    }
+    @media (max-width: 768px) {
+      .lab-flow-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .lab-tile {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.9rem;
+      text-align: center;
+    }
+    .lab-tile.tile-active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .lab-tile.tile-success {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .lab-tile-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .lab-tile-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #111827;
+    }
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 1rem 0;
+    }
+    .btn-sim-ctrl {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink-blue);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-sim-ctrl:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+    .btn-sim-ctrl.primary {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+    .btn-sim-ctrl.primary:hover {
+      background: #1d4ed8;
+    }
+    .console-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      min-height: 92px;
+      max-height: 220px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+    .console-head {
+      color: #94a3b8;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      border-bottom: 1px dashed #334155;
+      padding-bottom: 4px;
+    }
+
+    /* TÜV Multiple Choice Interaktiv */
+    .tuev-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.15rem 0;
+    }
+    .tuev-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--ink-black);
+      margin-bottom: 0.85rem;
+    }
+    .tuev-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tuev-btn {
+      font-family: inherit;
+      font-size: 0.93rem;
+      padding: 10px 14px;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--ink-black);
+      transition: all 0.15s;
+    }
+    .tuev-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .tuev-btn.correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+      color: #166534 !important;
+      font-weight: 700;
+    }
+    .tuev-btn.wrong {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+    }
+    .tuev-feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      display: none;
+      line-height: 1.5;
+    }
+
+    /* Aufgaben-Karten */
+    .question-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.15rem 0;
+    }
+    .question-card.highlight-card {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .question-title {
+      font-weight: 700;
+      font-size: 1.03rem;
+      color: var(--ink-black);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .question-num {
+      background: #dbeafe;
+      color: #1e3a8a;
+      padding: 2px 9px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .question-num.goal-badge {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .exercise-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .exercise-badge.goal-pill {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    @media print {
+      .presenter-bar { display: none !important; }
+      body { background: #ffffff; padding: 0; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .sheet-card, .sheet-header { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       TOP PRESENTER BAR (Kapitel-Navigationsleiste)
+       ======================================================== -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht EF</a>
+      <span class="presenter-title">Informatik EF • Thema 2: Java &amp; BlueJ</span>
+      <span class="presenter-tag">Stunde 9 • Zählschleifen (for) &amp; Primzahlen</span>
+    </div>
+    <div class="presenter-actions">
+      <a href="bluej-figuren-einstieg.html" class="presenter-tab-btn">1. Figuren &amp; OOP</a>
+      <a href="quelltext-editor-compiler.html" class="presenter-tab-btn">2. Quellcode &amp; Compiler</a>
+      <a href="zusammenspiel-objekte-klasse-bild.html" class="presenter-tab-btn">3. Klasse Bild</a>
+      <a href="unterrichtsmodul-java-grundlagen-variablen.html" class="presenter-tab-btn">4. Grundlagen &amp; Variablen</a>
+      <a href="unterrichtsmodul-java-rechnen-operatoren.html" class="presenter-tab-btn">5. Rechnen &amp; Selbstzuweisung</a>
+      <a href="unterrichtsmodul-java-methoden-parameter.html" class="presenter-tab-btn">6. Methoden &amp; Parameter</a>
+      <a href="unterrichtsmodul-java-methoden-rueckgabewert.html" class="presenter-tab-btn">7. Rückgabewerte (return)</a>
+      <a href="unterrichtsmodul-java-bedingte-anweisungen.html" class="presenter-tab-btn">8. Bedingte Anweisungen (if / else)</a>
+      <a href="unterrichtsmodul-java-for-schleife.html" class="presenter-tab-btn active">9. Zählschleife (for)</a>
+      <button class="presenter-tab-btn" onclick="window.print()">Drucken</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ========================================================
+         DECKBLATT-HEADER
+         ======================================================== -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Informatik • Einführungsphase (EF)</span>
+        <span>Thema 2: Java &amp; BlueJ</span>
+        <span>Unterrichtsbaustein: Kontrollstrukturen (Schleifen)</span>
+      </div>
+      <h1>Wiederholungen mit der <span class="code-pill" style="font-size: 0.78em;">for</span>-Schleife: Vom Zählen bis zu den Primzahlen</h1>
+      <p class="sheet-intro">
+        In der letzten Stunde haben wir in der Klasse <span class="code-pill">Rechner</span> die Methode <span class="code-pill">zahlenAusgeben()</span>
+        begonnen und mit einer <span class="highlighter"><span class="code-pill">for</span>-Schleife</span> alle Zweierpotenzen bis 5000 ausgegeben.
+        Heute schauen wir uns den genauen Ablauf einer <span class="code-pill">for</span>-Schleife im Detail an, zählen und summieren Werte,
+        untersuchen die Teiler von <span class="code-pill">2500</span> – und lösen schließlich das offene Rätsel um unsere Methode <span class="code-pill">istPrimzahl</span>,
+        um alle Primzahlen bis zu einer beliebigen Grenze auszugeben.
+      </p>
+
+      <div class="auftrag-box" style="margin-top: 1.25rem; margin-bottom: 0;">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Zentrales Lernziel</span>
+          <span class="auftrag-title">Schleifen sicher steuern, zählen, prüfen und kombinieren</span>
+        </div>
+        <p style="margin: 0; font-size: 0.96rem; color: #1e293b;">
+          • Die drei Bestandteile des Schleifenkopfes (<strong>Startwert</strong>, <strong>Laufbedingung</strong>, <strong>Schrittweite</strong>) sicher anwenden und den genauen Durchlauf im Arbeitsspeicher (RAM) nachvollziehen.<br>
+          • Additive (<span class="code-pill">i++</span>, <span class="code-pill">i += 2</span>, <span class="code-pill">i--</span>) und multiplikative Schrittweiten (<span class="code-pill">i = i * 2</span>) gezielt einsetzen sowie Endlosschleifen vermeiden.<br>
+          • Eine Zähler- oder Summenvariable vor der Schleife anlegen und innerhalb von <span class="code-pill">for</span> + <span class="code-pill">if</span> aktualisieren (z. B. Teiler von <span class="code-pill">2500</span> zählen).<br>
+          • <strong>Verschachtelte <span class="code-pill">for</span>-Schleifen</strong> (äußere Variable <span class="code-pill">i</span>, innere Variable <span class="code-pill">j</span>) am Beispiel des kleinen 1×1 und einfacher Muster sicher beherrschen.<br>
+          • Eine Prüfmethode <span class="code-pill">boolean istPrimzahl(int n)</span> entwickeln und sie in <span class="code-pill">void primzahlenBis(int grenze)</span> wiederverwenden.
+        </p>
+      </div>
+    </header>
+
+    <!-- ========================================================
+         PHASE 1: RÜCKBLICK AUF RECHNER.JAVA & PRINT VS. PRINTLN
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">1</span> Rückblick: Unser Einstieg in <span class="code-pill">Rechner.java</span></h2>
+      <p>
+        Schauen wir noch einmal auf den aktuellen Stand der Methode <span class="code-pill">zahlenAusgeben()</span> in unserer Klasse <span class="code-pill">Rechner</span>.
+        Statt mühsam dreizehn einzelne <span class="code-pill">System.out.print(...)</span>-Zeilen zu tippen, erledigt eine einzige Schleife die komplette Arbeit:
+      </p>
+
+      <pre class="code-block"><span class="code-keyword">void</span> <span class="code-method">zahlenAusgeben</span>()
+{
+    <span class="code-comment">// die Potenzen von 2 bis 5000</span>
+    <span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 5000</span>; <span class="code-step">i = i * 2</span>)
+    {
+        <span class="code-type">System</span>.out.print(<span class="code-param">i</span> + <span class="code-string">" "</span>);
+    }
+
+    <span class="code-comment">// Nächste Frage: Die Anzahl der Teiler von 2500 - welche sind es?</span>
+}</pre>
+
+      <p>
+        Die Konsole liefert beim Aufruf sofort:
+        <span class="code-pill">1 2 4 8 16 32 64 128 256 512 1024 2048 4096</span>.
+      </p>
+
+      <div class="auftrag-box info-box" style="margin-bottom: 0;">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Konsole-Detail</span>
+          <span class="auftrag-title">Unterschied zwischen <span class="code-pill">print</span> und <span class="code-pill">println</span></span>
+        </div>
+        <p style="margin: 0; font-size: 0.95rem; color: #111827;">
+          • <span class="code-pill">System.out.print(i + " ");</span> schreibt alles <strong>nebeneinander</strong> in dieselbe Zeile (das Leerzeichen <span class="code-pill">" "</span> trennt die Zahlen).<br>
+          • <span class="code-pill">System.out.println(i);</span> setzt nach jeder Ausgabe einen <strong>Zeilenumbruch</strong> (<em>print line</em>). Ein leeres <span class="code-pill">System.out.println();</span> nach einer Schleife beendet die Zeile sauber.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 2: ANATOMIE, ABLAUF & SCHLEIFENMUSTER
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">2</span> Die <span class="code-pill">for</span>-Schleife im Detail erklärt</h2>
+      <p>
+        Eine <span class="code-pill">for</span>-Schleife (auch <strong>Zählschleife</strong>) eignet sich immer dann, wenn man eine Anweisung wiederholen möchte und
+        dabei eine Zählvariable (meist <span class="code-pill">i</span> wie <em>Index</em>) systematisch verändert.
+        Im Schleifenkopf stehen immer <strong>genau drei Angaben</strong>, getrennt durch zwei Semikolons <span class="code-pill">;</span>:
+      </p>
+
+      <pre class="code-block"><span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 10</span>; <span class="code-step">i++</span>)
+{
+    <span class="code-type">System</span>.out.println(<span class="code-param">i</span>);
+}</pre>
+
+      <div class="anatomy-grid">
+        <div class="anatomy-tile t-start">
+          <span class="anatomy-tag">1. Startwert (Initialisierung)</span>
+          <p style="margin: 0; font-size: 0.94rem;">
+            <span class="code-pill">int i = 1</span><br><br>
+            Wird <strong>genau einmal</strong> ganz am Anfang ausgeführt. Legt das Zählfach <span class="code-pill">i</span> im RAM an und gibt ihm den Startwert.
+          </p>
+        </div>
+
+        <div class="anatomy-tile t-cond">
+          <span class="anatomy-tag">2. Laufbedingung</span>
+          <p style="margin: 0; font-size: 0.94rem;">
+            <span class="code-pill">i &lt;= 10</span><br><br>
+            Ein <span class="code-pill">boolean</span>-Test, der <strong>vor jedem</strong> Durchlauf geprüft wird. Ist er <span class="code-pill">true</span>, läuft der Block <span class="code-pill">{ ... }</span>. Bei <span class="code-pill">false</span> ist sofort Schluss.
+          </p>
+        </div>
+
+        <div class="anatomy-tile t-step">
+          <span class="anatomy-tag">3. Schrittweite (Update)</span>
+          <p style="margin: 0; font-size: 0.94rem;">
+            <span class="code-pill">i++</span><br><br>
+            Wird <strong>am Ende jedes</strong> Durchlaufs ausgeführt. Verändert <span class="code-pill">i</span> (z. B. <span class="code-pill">+1</span>, <span class="code-pill">+2</span>, <span class="code-pill">-1</span> oder <span class="code-pill">* 2</span>), bevor wieder geprüft wird.
+          </p>
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.12rem; color: var(--ink-blue); margin: 1.35rem 0 0.55rem 0;">Der exakte Ablauf in 4 Schritten</h3>
+      <div class="cycle-steps">
+        <div class="cycle-step">
+          <span class="cycle-num">Schritt 1 (1x)</span><br>
+          Startwert setzen:<br>
+          <span class="code-pill">int i = 1;</span>
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">Schritt 2</span><br>
+          Bedingung prüfen:<br>
+          Ist <span class="code-pill">i &lt;= 10</span> wahr? Wenn nein &rarr; Ende!
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">Schritt 3</span><br>
+          Schleifenrumpf <span class="code-pill">{ ... }</span> einmal von oben nach unten ausführen.
+        </div>
+        <div class="cycle-step">
+          <span class="cycle-num">Schritt 4</span><br>
+          Schrittweite ausführen (<span class="code-pill">i++</span>) &rarr; zurück zu <strong>Schritt 2</strong>.
+        </div>
+      </div>
+
+      <p style="font-size: 0.95rem; color: #334155;">
+        <strong>Wichtig zur Lebensdauer von <span class="code-pill">i</span>:</strong> Weil <span class="code-pill">int i</span> direkt im Kopf der <span class="code-pill">for</span>-Schleife deklariert wird, existiert das Speicherfach <span class="code-pill">i</span> nur innerhalb dieser Schleife. Nach der schließenden Klammer <span class="code-pill">}</span> wird es wieder freigegeben – du kannst also in der nächsten Schleife derselben Methode problemlos wieder <span class="code-pill">int i</span> verwenden.
+      </p>
+
+      <h3 style="font-size: 1.12rem; color: var(--ink-blue); margin: 1.35rem 0 0.65rem 0;">Fünf wichtige Schleifenmuster für die Praxis</h3>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">Muster / Ziel</th>
+            <th style="width: 44%;">Passender Java-Code</th>
+            <th>Erklärung &amp; typische Anwendung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Standard-Zählen</strong><br>(<span class="code-pill">1, 2, ..., n</span>)</td>
+            <td><span class="code-pill">for (int i = 1; i &lt;= n; i++)</span><br><span class="code-pill">{ System.out.print(i + " "); }</span></td>
+            <td>Schrittweite <span class="code-pill">+1</span>. Stoppt erst, wenn <span class="code-pill">i = n + 1</span> ist.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Feste Sprünge</strong><br>(z. B. ungerade Zahlen)</td>
+            <td><span class="code-pill">for (int i = 1; i &lt;= 99; i += 2)</span><br><span class="code-pill">{ System.out.print(i + " "); }</span></td>
+            <td>Addiert nach jeder Runde <span class="code-pill">2</span> (<span class="code-pill">i = i + 2</span>). Analog <span class="code-pill">i += 5</span> für 5er-Schritte.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Rückwärts zählen</strong><br>(Countdown)</td>
+            <td><span class="code-pill">for (int i = 10; i &gt;= 1; i--)</span><br><span class="code-pill">{ System.out.println(i); }</span></td>
+            <td>Start beim großen Wert, Schritt <span class="code-pill">i--</span> (<span class="code-pill">-1</span>), Bedingung mit <span class="code-pill">&gt;=</span>!</td>
+          </tr>
+          <tr>
+            <td><strong>4. Multiplikative Schritte</strong><br>(Zweierpotenzen)</td>
+            <td><span class="code-pill">for (int i = 1; i &lt;= 5000; i = i * 2)</span><br><span class="code-pill">{ System.out.print(i + " "); }</span></td>
+            <td>Verdoppelt <span class="code-pill">i</span> pro Runde (<span class="code-pill">1, 2, 4, 8, ...</span>). Kurzform: <span class="code-pill">i *= 2</span>. Niemals bei <span class="code-pill">0</span> starten!</td>
+          </tr>
+          <tr>
+            <td><strong>5. Zähler- &amp; Summen-Muster</strong><br>(Treffer zählen / addieren)</td>
+            <td>
+              <span class="code-pill">int anzahl = 0;</span><br>
+              <span class="code-pill">for (int i = 1; i &lt;= n; i++) {</span><br>
+              <span class="code-pill">&nbsp;&nbsp;if (n % i == 0) { anzahl++; }</span><br>
+              <span class="code-pill">}</span>
+            </td>
+            <td>Die Variable <span class="code-pill">anzahl</span> (oder <span class="code-pill">summe</span>) muss <strong>vor</strong> der Schleife mit <span class="code-pill">0</span> angelegt werden, damit sie nach der Schleife noch existiert!</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="auftrag-box error-box" style="margin-bottom: 0;">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Schleifen-Fallen</span>
+          <span class="auftrag-title">Drei klassische Fehlerquellen vermeiden</span>
+        </div>
+        <p style="margin: 0; font-size: 0.95rem; color: #111827;">
+          <strong>1. Endlosschleife durch falsche Richtung oder Startwert 0:</strong> Bei <span class="code-pill">for (int i = 10; i &lt;= 10; i--)</span> sinkt <span class="code-pill">i</span> immer weiter und bleibt ewig <span class="code-pill">&lt;= 10</span>. Auch <span class="code-pill">for (int i = 0; i &lt;= 5000; i = i * 2)</span> endet nie, weil <span class="code-pill">0 * 2 = 0</span> bleibt!<br>
+          <strong>2. Off-by-One-Fehler (<span class="code-pill">&lt;</span> statt <span class="code-pill">&lt;=</span>):</strong> <span class="code-pill">i &lt; 10</span> bricht schon vor der 10 ab (nur 1 bis 9). Wenn die Grenze dazugehören soll, braucht man <span class="code-pill">&lt;=</span>.<br>
+          <strong>3. Verirrtes Semikolon nach dem Kopf:</strong> Hinter <span class="code-pill">for (...)</span> steht <strong>kein</strong> <span class="code-pill">;</span> – sonst läuft die Schleife leer und der Block darunter nur ein einziges Mal.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 3: INTERAKTIVES LIVE-LABOR
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">3</span> Interaktives Labor: Die <span class="code-pill">for</span>-Schleife im Einzelschritt</h2>
+      <p>
+        Wähle eines der vier Szenarien und klicke auf <strong>Nächster Durchlauf</strong>. Beobachte, wie sich <span class="code-pill">i</span> im RAM verändert,
+        wann die Laufbedingung auf <span class="code-pill">false</span> kippt und wie im vierten Beispiel ein Zähler <span class="code-pill">anzahl</span> mit <span class="code-pill">if</span> zusammenarbeitet.
+      </p>
+
+      <div class="lab-box">
+        <div style="margin-bottom: 0.9rem;">
+          <div style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px;">
+            Szenario wählen
+          </div>
+          <div class="button-selector-row" style="margin-top: 0;">
+            <button class="btn-day active" id="loop-btn-1" onclick="selectLoopPreset(1)">1 bis 10 (i++)</button>
+            <button class="btn-day" id="loop-btn-2" onclick="selectLoopPreset(2)">Zweierpotenzen (i = i * 2)</button>
+            <button class="btn-day" id="loop-btn-3" onclick="selectLoopPreset(3)">Countdown 10 → 1 (i--)</button>
+            <button class="btn-day" id="loop-btn-4" onclick="selectLoopPreset(4)">Teiler von 12 zählen (for + if)</button>
+          </div>
+        </div>
+
+        <pre class="code-block" id="lab-loop-code" style="margin: 0.75rem 0;"></pre>
+
+        <div class="lab-flow-grid">
+          <div class="lab-tile tile-active">
+            <div class="lab-tile-label">Zählvariable i</div>
+            <div class="lab-tile-val" id="lab-i-val">i = 1</div>
+          </div>
+          <div class="lab-tile tile-active">
+            <div class="lab-tile-label">Laufbedingung</div>
+            <div class="lab-tile-val" id="lab-cond-val">1 &lt;= 10 (true)</div>
+          </div>
+          <div class="lab-tile" id="lab-extra-tile">
+            <div class="lab-tile-label" id="lab-extra-label">Durchläufe</div>
+            <div class="lab-tile-val" id="lab-extra-val">0</div>
+          </div>
+          <div class="lab-tile">
+            <div class="lab-tile-label">Status</div>
+            <div class="lab-tile-val" id="lab-status-val">Bereit (Runde 1)</div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn-sim-ctrl primary" onclick="stepLoop()">Nächster Durchlauf (+1 Runde)</button>
+          <button class="btn-sim-ctrl" onclick="runAllLoop()">Alle restlichen Durchläufe</button>
+          <button class="btn-sim-ctrl" onclick="resetLoop()">Zurücksetzen</button>
+        </div>
+
+        <div class="console-box">
+          <div class="console-head">BlueJ Konsolen-Ausgabe</div>
+          <div id="lab-console-lines"><span style="color: #64748b;">(Noch keine Ausgabe – klicke auf „Nächster Durchlauf“.)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 4: VERSCHACHTELTE FOR-SCHLEIFEN (AUFHÄNGER: 1x1)
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">4</span> Verschachtelte <span class="code-pill">for</span>-Schleifen: Das komplette kleine 1×1</h2>
+      <p>
+        Mit einer einzigen <span class="code-pill">for</span>-Schleife können wir bereits eine einzelne Einmaleins-Reihe (z. B. die 7er-Reihe) ausgeben.
+        Doch was tun wir, wenn wir <strong>alle</strong> Reihen von 1 bis 10 – also das komplette kleine 1×1 als 10×10-Tafel – auf der Konsole darstellen wollen?
+      </p>
+      <p>
+        Die Idee ist genial einfach: Wir setzen <span class="highlighter">eine Schleife in eine andere Schleife</span>!
+        Das funktioniert genau wie bei einer analogen Uhr: Die <strong>äußere Schleife</strong> (Zählvariable <span class="code-pill">i</span>) ist der langsame Stundenzeiger
+        und wählt die aktuelle Zeile bzw. Reihe. Bei jedem einzelnen Schritt von <span class="code-pill">i</span> läuft die <strong>innere Schleife</strong>
+        (Zählvariable <span class="code-pill">j</span>) wie der schnelle Minutenzeiger einmal <strong>komplett</strong> von <span class="code-pill">1</span> bis <span class="code-pill">10</span> durch!
+      </p>
+
+      <div class="note-columns">
+        <div class="notebook-column col-blue">
+          <div class="col-title">Variante A: Als kompakte 10×10-Tabelle</div>
+          <p class="col-description">
+            Innen schreibt <span class="code-pill">print</span> alle 10 Produkte einer Zeile nebeneinander. Nach der inneren Schleife sorgt <span class="code-pill">println()</span> für den Zeilenumbruch.
+          </p>
+          <pre class="code-block" style="margin: 0; font-size: 0.84rem;"><span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 10</span>; <span class="code-step">i++</span>) <span class="code-comment">// Zeile</span>
+{
+    <span class="code-keyword">for</span> (<span class="code-start">int j = 1</span>; <span class="code-cond">j &lt;= 10</span>; <span class="code-step">j++</span>) <span class="code-comment">// Spalte</span>
+    {
+        <span class="code-type">System</span>.out.print((i * j) + <span class="code-string">"\t"</span>);
+    }
+    <span class="code-type">System</span>.out.println(); <span class="code-comment">// Nächste Zeile!</span>
+}</pre>
+        </div>
+
+        <div class="notebook-column col-purple">
+          <div class="col-title">Variante B: Reihe für Reihe als Block</div>
+          <p class="col-description">
+            Möchte man jede Reihe mit Gleichungen (<span class="code-pill">1 * 3 = 3</span>) untereinander, schreibt die äußere Schleife die Überschrift und die innere die 10 Rechnungen.
+          </p>
+          <pre class="code-block" style="margin: 0; font-size: 0.84rem;"><span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 10</span>; <span class="code-step">i++</span>) <span class="code-comment">// i-er Reihe</span>
+{
+    <span class="code-type">System</span>.out.println(<span class="code-string">"--- "</span> + i + <span class="code-string">"er-Reihe ---"</span>);
+    <span class="code-keyword">for</span> (<span class="code-start">int j = 1</span>; <span class="code-cond">j &lt;= 10</span>; <span class="code-step">j++</span>)
+    {
+        <span class="code-type">System</span>.out.println(j + <span class="code-string">" * "</span> + i + <span class="code-string">" = "</span> + (j * i));
+    }
+}</pre>
+        </div>
+      </div>
+
+      <p style="font-size: 0.95rem; color: #334155;">
+        <strong>Gesamtzahl der Durchläufe:</strong> Bei $10$ Durchläufen außen und jeweils $10$ Durchläufen innen wird der innere Block insgesamt $10 \cdot 10 = 100$-mal ausgeführt.
+        Der Steuerzeichen-Trick <span class="code-pill">"\t"</span> steht für einen <em>Tabulator</em> und richtet die Spalten sauber untereinander aus.
+      </p>
+
+      <!-- Mini-Einzelschritt-Labor für verschachtelte Schleifen (4x4) -->
+      <div class="lab-box" style="margin-top: 1.25rem;">
+        <div style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px;">
+          Mini-Labor: Verschachtelte Schleifen im Einzelschritt (kompaktes 4×4-Einmaleins)
+        </div>
+        <pre class="code-block" style="margin: 0.6rem 0;"><span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 4</span>; <span class="code-step">i++</span>)       <span class="code-comment">// Äußere Schleife (Zeile)</span>
+{
+    <span class="code-keyword">for</span> (<span class="code-start">int j = 1</span>; <span class="code-cond">j &lt;= 4</span>; <span class="code-step">j++</span>)   <span class="code-comment">// Innere Schleife (Spalte)</span>
+    {
+        <span class="code-type">System</span>.out.print((i * j) + <span class="code-string">"\t"</span>);
+    }
+    <span class="code-type">System</span>.out.println();
+}</pre>
+
+        <div class="lab-flow-grid">
+          <div class="lab-tile tile-active">
+            <div class="lab-tile-label">Außen (i)</div>
+            <div class="lab-tile-val" id="nest-i-val">i = 1</div>
+          </div>
+          <div class="lab-tile tile-active">
+            <div class="lab-tile-label">Innen (j)</div>
+            <div class="lab-tile-val" id="nest-j-val">j = 1</div>
+          </div>
+          <div class="lab-tile tile-success">
+            <div class="lab-tile-label">Produkt i * j</div>
+            <div class="lab-tile-val" id="nest-prod-val">1 * 1 = 1</div>
+          </div>
+          <div class="lab-tile">
+            <div class="lab-tile-label">Schritte gesamt</div>
+            <div class="lab-tile-val" id="nest-count-val">0 / 16</div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn-sim-ctrl primary" onclick="stepNested()">Nächster Schritt (+1 Produkt)</button>
+          <button class="btn-sim-ctrl" onclick="runAllNested()">Komplette 4×4-Tafel ausführen</button>
+          <button class="btn-sim-ctrl" onclick="resetNested()">Zurücksetzen</button>
+        </div>
+
+        <div class="console-box">
+          <div class="console-head">BlueJ Konsolen-Ausgabe (4×4-Tabelle)</div>
+          <div id="nest-console-lines" style="white-space: pre;"><span style="color: #64748b;">(Noch keine Ausgabe – klicke auf „Nächster Schritt“.)</span></div>
+        </div>
+      </div>
+
+      <div class="auftrag-box error-box" style="margin-bottom: 0; margin-top: 1.25rem;">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Schleifen-Falle</span>
+          <span class="auftrag-title">Zwei typische Fehler bei verschachtelten Schleifen</span>
+        </div>
+        <p style="margin: 0; font-size: 0.95rem; color: #111827;">
+          <strong>1. Gleicher Variablenname innen und außen:</strong> Schreibt man innen ebenfalls <span class="code-pill">for (int i = 1; ...)</span>, meckert der Compiler sofort
+          (<span class="code-pill">variable i is already defined</span>), weil das äußere <span class="code-pill">i</span> noch lebt! Deshalb heißt die innere Zählvariable traditionell <span class="code-pill">j</span> (und eine dritte Ebene <span class="code-pill">k</span>).<br>
+          <strong>2. Zeilenumbruch an der falschen Stelle:</strong> Steht <span class="code-pill">System.out.println();</span> versehentlich <em>innerhalb</em> der <span class="code-pill">j</span>-Schleife, landen alle 100 Zahlen untereinander. Fehlt es komplett, landet alles in einer einzigen Endloszeile. Es gehört exakt <strong>nach</strong> die schließende <span class="code-pill">}</span> der inneren Schleife!
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 5: VOM TEILERZÄHLER ZUM PRIMZAHLTEST (HERLEITUNG)
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">5</span> Strategie-Brücke: Wie testet man auf eine Primzahl?</h2>
+      <p>
+        In unserer Klasse <span class="code-pill">Rechner.java</span> steht schon lange ein unfertiger Platzhalter:
+        <span class="code-pill">boolean istPrimzahl()</span>. Mit unserem neuen Wissen über <span class="code-pill">if</span> und <span class="code-pill">for</span> können wir daraus
+        endlich eine echte Prüfmethode <span class="code-pill">boolean istPrimzahl(int n)</span> bauen!
+      </p>
+
+      <p>
+        <strong>Definition aus der Mathematik:</strong> Eine ganze Zahl $n$ ist eine <span class="highlighter">Primzahl</span>, wenn sie größer als $1$ ist ($n \ge 2$)
+        und <strong>genau zwei positive Teiler</strong> besitzt: $1$ und sich selbst ($n$).
+        Achtung: Die Zahl $1$ besitzt nur einen einzigen Teiler und ist deshalb <strong>keine</strong> Primzahl.
+      </p>
+
+      <div class="note-columns">
+        <div class="notebook-column col-blue">
+          <div class="col-title">Weg A: Alle Teiler zählen</div>
+          <p class="col-description">
+            Wir lassen <span class="code-pill">i</span> von <span class="code-pill">1</span> bis <span class="code-pill">n</span> laufen und zählen mit <span class="code-pill">anzahl++</span>,
+            wie oft <span class="code-pill">n % i == 0</span> gilt.
+          </p>
+          <p style="margin: 0; font-size: 0.94rem;">
+            Am Ende der Schleife prüfen wir:<br>
+            <span class="code-pill">return (anzahl == 2);</span><br><br>
+            <strong>Vorteil:</strong> Sehr leicht verständlich und nutzt direkt das Zählmuster. Auch für <span class="code-pill">n &lt;= 1</span> kommt automatisch <span class="code-pill">false</span> heraus!
+          </p>
+        </div>
+
+        <div class="notebook-column col-purple">
+          <div class="col-title">Weg B: Vorzeitiger Abbruch (schnell)</div>
+          <p class="col-description">
+            Wir schließen zuerst <span class="code-pill">if (n &lt; 2) return false;</span> aus. Danach testen wir nur echte Teilerkandidaten von <span class="code-pill">i = 2</span> bis <span class="code-pill">n - 1</span>.
+          </p>
+          <p style="margin: 0; font-size: 0.94rem;">
+            Findet sich <strong>ein einziger</strong> Teiler (<span class="code-pill">n % i == 0</span>), wissen wir sofort: <em>Keine Primzahl!</em> und beenden mit <span class="code-pill">return false;</span>.<br>
+            Erst <strong>nach</strong> der Schleife steht <span class="code-pill">return true;</span>.
+          </p>
+        </div>
+      </div>
+
+      <div class="auftrag-box info-box" style="margin-top: 1.15rem;">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Verbindung zu Abschnitt 4</span>
+          <span class="auftrag-title">Versteckte Verschachtelung bei <span class="code-pill">primzahlenBis(int grenze)</span></span>
+        </div>
+        <p style="margin: 0; font-size: 0.95rem; color: #111827;">
+          Wenn wir später alle Primzahlen bis zu einer Grenze ausgeben, läuft im Hintergrund ebenfalls eine <strong>verschachtelte Schleife</strong>:
+          Die äußere Schleife geht jede Zahl <span class="code-pill">i</span> durch, und für jedes <span class="code-pill">i</span> ruft sie <span class="code-pill">istPrimzahl(i)</span> auf –
+          darin arbeitet dann die innere Schleife zur Teilersuche! Durch das Auslagern in eine eigene Methode bleibt der Code aber wunderbar übersichtlich.
+        </p>
+      </div>
+
+      <div class="auftrag-box error-box" style="margin-bottom: 0;">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Denkfehler-Warnung</span>
+          <span class="auftrag-title">Warum bei Weg B kein <span class="code-pill">else { return true; }</span> in die Schleife darf!</span>
+        </div>
+        <p style="margin: 0; font-size: 0.95rem; color: #111827;">
+          Schreibt man in der Schleife <span class="code-pill">if (n % i == 0) return false; else return true;</span>, dann bricht ein <span class="code-pill">return</span> die Methode <strong>sofort</strong> im allerersten Durchlauf ab!
+          Für <span class="code-pill">n = 9</span> wäre bei <span class="code-pill">i = 2</span> der Rest <span class="code-pill">9 % 2 = 1 != 0</span> – die Methode würde fälschlicherweise <span class="code-pill">true</span> melden, bevor <span class="code-pill">i = 3</span> jemals geprüft wurde.
+          Dass eine Zahl wirklich eine Primzahl ist, steht erst fest, wenn <strong>alle</strong> Kandidaten ohne Treffer geprüft wurden – also erst <strong>nach</strong> der Schleife!
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 6: TÜV VERSTÄNDNIS-CHECK
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">6</span> TÜV: Sofort-Verständnis-Check</h2>
+      <p>Prüfe dein Verständnis an sechs typischen Stolpersteinen rund um <span class="code-pill">for</span>-Schleifen, Verschachtelung und Primzahltests:</p>
+
+      <!-- TÜV 1 -->
+      <div class="tuev-card" id="tuev-1">
+        <div class="tuev-title">1. Wie viele Zahlen gibt <span class="code-pill">for (int i = 1; i &lt; 10; i++) { System.out.print(i + " "); }</span> aus?</div>
+        <div class="tuev-options">
+          <button class="tuev-btn" onclick="checkTuev('tuev-1', 1, true, 'Genau! Bei i = 10 ist die Bedingung 10 < 10 falsch (false). Deshalb läuft die Schleife nur von 1 bis 9 (9 Zahlen). Für 1 bis 10 braucht man i <= 10.')">A) 9 Zahlen (1 bis 9)</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-1', 2, false, 'Achtung auf das Zeichen <: 10 < 10 ist falsch! Die 10 wird nicht mehr ausgegeben.')">B) 10 Zahlen (1 bis 10)</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-1', 3, false, 'i startet bei 1, daher sind es nicht 11 Durchläufe.')">C) 11 Zahlen (0 bis 10)</button>
+        </div>
+        <div class="tuev-feedback" id="tuev-1-fb"></div>
+      </div>
+
+      <!-- TÜV 2 -->
+      <div class="tuev-card" id="tuev-2">
+        <div class="tuev-title">2. Was passiert bei <span class="code-pill">for (int i = 0; i &lt;= 5000; i = i * 2)</span>?</div>
+        <div class="tuev-options">
+          <button class="tuev-btn" onclick="checkTuev('tuev-2', 1, false, '0 * 2 ergibt wieder 0 – die Variable wächst niemals Richtung 5000.')">A) Es werden alle Zweierpotenzen bis 5000 ausgegeben.</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-2', 2, true, 'Richtig! Weil i bei 0 startet, ergibt i * 2 in jeder Runde wieder 0. Damit bleibt 0 <= 5000 ewig wahr – das Programm hängt in einer Endlosschleife! Bei Multiplikationen muss man bei 1 (oder größer) starten.')">B) Es entsteht eine Endlosschleife, weil 0 * 2 immer 0 bleibt.</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-2', 3, false, '0 <= 5000 ist true, also läuft die Schleife sehr wohl an.')">C) Die Schleife wird kein einziges Mal ausgeführt.</button>
+        </div>
+        <div class="tuev-feedback" id="tuev-2-fb"></div>
+      </div>
+
+      <!-- TÜV 3 -->
+      <div class="tuev-card" id="tuev-3">
+        <div class="tuev-title">3. Welche Schleife gibt die Zahlen <span class="code-pill">5, 4, 3, 2, 1</span> korrekt absteigend aus?</div>
+        <div class="tuev-options">
+          <button class="tuev-btn" onclick="checkTuev('tuev-3', 1, false, 'Bei Startwert 5 ist 5 <= 1 sofort false – die Schleife wird kein einziges Mal ausgeführt.')">A) for (int i = 5; i &lt;= 1; i--)</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-3', 2, false, 'Hier wird i immer größer (5, 6, 7, ... >= 1) – das ergibt eine Endlosschleife!')">B) for (int i = 5; i &gt;= 1; i++)</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-3', 3, true, 'Richtig! Start bei 5, solange i >= 1 gilt, und nach jedem Durchlauf um 1 herunterzählen (i--).')">C) for (int i = 5; i &gt;= 1; i--)</button>
+        </div>
+        <div class="tuev-feedback" id="tuev-3-fb"></div>
+      </div>
+
+      <!-- TÜV 4 -->
+      <div class="tuev-card" id="tuev-4">
+        <div class="tuev-title">4. Wie oft wird die Ausgabe in <span class="code-pill">for (int i = 1; i &lt;= 4; i++) { for (int j = 1; j &lt;= 5; j++) { System.out.print("*"); } }</span> ausgeführt?</div>
+        <div class="tuev-options">
+          <button class="tuev-btn" onclick="checkTuev('tuev-4', 1, false, '9 wäre die Summe (4 + 5). Bei verschachtelten Schleifen wird jedoch für jeden der 4 äußeren Schritte die innere Schleife 5-mal durchlaufen.')">A) 9-mal (4 + 5)</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-4', 2, true, 'Richtig! Für jeden der 4 Durchläufe von i läuft die innere Schleife 5-mal komplett durch: 4 * 5 = 20 Ausgaben.')">B) 20-mal (4 &middot; 5)</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-4', 3, false, 'Die innere Schleife läuft pro äußerem Schritt komplett bis 5 durch, nicht nur einmal insgesamt.')">C) 5-mal</button>
+        </div>
+        <div class="tuev-feedback" id="tuev-4-fb"></div>
+      </div>
+
+      <!-- TÜV 5 -->
+      <div class="tuev-card" id="tuev-5">
+        <div class="tuev-title">5. Warum lässt sich <span class="code-pill">for (int i = 1; i &lt;= 10; i++) { for (int i = 1; i &lt;= 10; i++) { ... } }</span> nicht kompilieren?</div>
+        <div class="tuev-options">
+          <button class="tuev-btn" onclick="checkTuev('tuev-5', 1, true, 'Genau! Die äußere Variable i existiert im gesamten äußeren Block – man darf innerhalb desselben Gültigkeitsbereichs keine zweite Variable mit dem Namen i anlegen. Innen wählt man z. B. j.')">A) Weil die Variable i innen bereits durch die äußere Schleife belegt ist (Namenskonflikt).</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-5', 2, false, 'Verschachtelte for-Schleifen sind in Java völlig normal – man braucht nur unterschiedliche Variablennamen.')">B) Weil Java grundsätzlich keine zwei for-Schleifen ineinander erlaubt.</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-5', 3, false, 'Die Bedingung <= 10 ist in beiden Schleifen syntaktisch korrekt.')">C) Weil in beiden Schleifen &lt;= 10 steht.</button>
+        </div>
+        <div class="tuev-feedback" id="tuev-5-fb"></div>
+      </div>
+
+      <!-- TÜV 6 -->
+      <div class="tuev-card" id="tuev-6">
+        <div class="tuev-title">6. Ein Schüler schreibt für <span class="code-pill">istPrimzahl(int n)</span> in die Schleife: <span class="code-pill">if (n % i == 0) return false; else return true;</span>. Was passiert bei <span class="code-pill">istPrimzahl(15)</span>?</div>
+        <div class="tuev-options">
+          <button class="tuev-btn" onclick="checkTuev('tuev-6', 1, true, 'Exakt! Schon beim ersten Schleifendurchlauf (i = 2) ist 15 % 2 = 1 != 0. Damit springt die Methode in den else-Zweig, beendet sofort mit return true und prüft i = 3 gar nicht mehr!')">A) Es gibt fälschlicherweise true zurück, weil schon bei i = 2 der else-Zweig die Methode beendet.</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-6', 2, false, 'Der Code prüft i = 3 nicht mehr, weil return true die Methode bei i = 2 sofort abbricht.')">B) Es erkennt korrekt false, sobald i = 3 erreicht ist.</button>
+          <button class="tuev-btn" onclick="checkTuev('tuev-6', 3, false, 'Es gibt keinen Compilerfehler, sondern einen logischen Fehler zur Laufzeit.')">C) Der Java-Compiler meldet einen Syntaxfehler.</button>
+        </div>
+        <div class="tuev-feedback" id="tuev-6-fb"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 7: GESTUFTE ÜBUNGSAUFGABEN (SCHÜLERVERSION OHNE LÖSUNGEN)
+         ======================================================== -->
+    <section class="sheet-card">
+      <h2><span class="section-num">7</span> Übungsaufgaben für deine Klasse <span class="code-pill">Rechner.java</span></h2>
+      <p style="color: #475569; font-size: 0.95rem; margin-top: -0.25rem; margin-bottom: 1.25rem;">
+        Implementiere die folgenden sechs Aufgaben schrittweise in deiner Klasse <span class="code-pill">Rechner.java</span> in BlueJ und teste jede Methode auf der Werkbank.
+      </p>
+
+      <!-- Übung 1 -->
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title">
+            <span class="question-num">Übung 1</span>
+            Aufwärmen: Schleifenkopf flexibel mit Parametern steuern
+          </div>
+          <span class="exercise-badge">Eigenständige Übung</span>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.96rem; color: #1e293b;">
+          a) Schreibe eine Methode <span class="code-pill">void zaehleBis(int grenze)</span>, die alle Zahlen von <span class="code-pill">1</span> bis einschließlich <span class="code-pill">grenze</span> mit Leerzeichen getrennt in eine Zeile ausgibt.<br>
+          b) Schreibe eine Methode <span class="code-pill">void countdownVon(int start)</span>, die von <span class="code-pill">start</span> abwärts bis <span class="code-pill">1</span> zählt und ganz am Ende (nach der Schleife!) einmal <span class="code-pill">"Start!"</span> ausgibt.<br>
+          c) Schreibe eine Methode <span class="code-pill">void dreierPotenzen(int max)</span>, die in Anlehnung an deine Methode <span class="code-pill">zahlenAusgeben()</span> alle Dreierpotenzen ($1, 3, 9, 27, \dots$) bis höchstens <span class="code-pill">max</span> ausgibt.
+        </p>
+      </div>
+
+      <!-- Übung 2 -->
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title">
+            <span class="question-num">Übung 2</span>
+            Offener Kommentar aus <span class="code-pill">zahlenAusgeben()</span>: Alle Teiler von 2500 &amp; Zähler
+          </div>
+          <span class="exercise-badge">Eigenständige Übung</span>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.96rem; color: #1e293b;">
+          Löse die Aufgabe aus dem Kommentar in <span class="code-pill">zahlenAusgeben()</span> – direkt allgemein mit Parameter <span class="code-pill">n</span>:<br>
+          a) Schreibe eine Methode <span class="code-pill">void teilerAusgeben(int n)</span>, die mit einer <span class="code-pill">for</span>-Schleife von <span class="code-pill">1</span> bis <span class="code-pill">n</span> alle Teiler findet (<span class="code-pill">n % i == 0</span>), sie nebeneinander ausgibt und zusätzlich mit einer Variable <span class="code-pill">anzahl</span> zählt, wie viele Teiler es insgesamt sind. Gib die Anzahl am Ende aus und teste mit <span class="code-pill">teilerAusgeben(2500)</span>.<br>
+          b) Schreibe eine Methode <span class="code-pill">int anzahlTeiler(int n)</span>, die nichts auf der Konsole ausgibt, sondern die Anzahl der Teiler von <span class="code-pill">n</span> per <span class="code-pill">return</span> zurückgibt.
+        </p>
+      </div>
+
+      <!-- Übung 3 -->
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title">
+            <span class="question-num">Übung 3</span>
+            Rechnen mit Schleifen: Einmaleins &amp; Summen-Akku
+          </div>
+          <span class="exercise-badge">Eigenständige Übung</span>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.96rem; color: #1e293b;">
+          a) Schreibe eine Methode <span class="code-pill">void einmaleins(int zahl)</span>, die für eine beliebige Zahl (z. B. <span class="code-pill">7</span>) die vollständige 1er- bis 10er-Reihe im Format <span class="code-pill">1 * 7 = 7</span>, <span class="code-pill">2 * 7 = 14</span>, …, <span class="code-pill">10 * 7 = 70</span> ausgibt.<br>
+          b) Schreibe eine Methode <span class="code-pill">int summeBis(int grenze)</span>, die alle Zahlen von <span class="code-pill">1</span> bis <span class="code-pill">grenze</span> aufaddiert ($1 + 2 + \dots + \text{grenze}$) und das Gesamtergebnis zurückgibt.
+          (Teste mit <span class="code-pill">summeBis(10)</span> &rarr; <span class="code-pill">55</span> und der berühmten Gauß-Summe <span class="code-pill">summeBis(100)</span> &rarr; <span class="code-pill">5050</span>.)
+        </p>
+      </div>
+
+      <!-- Übung 4 (Verschachtelte Schleifen: 1x1 & Muster) -->
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title">
+            <span class="question-num">Übung 4</span>
+            Verschachtelte Schleifen: Das komplette kleine 1×1 &amp; Muster zeichnen
+          </div>
+          <span class="exercise-badge">Eigenständige Übung</span>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.96rem; color: #1e293b;">
+          a) Schreibe eine Methode <span class="code-pill">void kleinesEinmaleins()</span>, die mithilfe zweier verschachtelter <span class="code-pill">for</span>-Schleifen (<span class="code-pill">i</span> und <span class="code-pill">j</span>) die komplette 10×10-Multiplikationstabelle ausgibt (mit <span class="code-pill">"\t"</span> zwischen den Zahlen und <span class="code-pill">System.out.println();</span> nach jeder Zeile).<br>
+          b) Schreibe eine Methode <span class="code-pill">void rechteckAusSternen(int breite, int hoehe)</span>, die ein Rechteck aus Sternen (<span class="code-pill">*</span>) mit genau <span class="code-pill">hoehe</span> Zeilen und <span class="code-pill">breite</span> Sternen pro Zeile ausgibt (z. B. für <span class="code-pill">5, 3</span> drei Zeilen mit jeweils fünf Sternen).<br>
+          c) <em>Knobel-Zusatz:</em> Schreibe <span class="code-pill">void dreieckAusZahlen(int hoehe)</span>, das ein Zahlendreieck ausgibt (Zeile 1: <span class="code-pill">1</span>, Zeile 2: <span class="code-pill">1 2</span>, Zeile 3: <span class="code-pill">1 2 3</span>, ...). <em>Tipp:</em> Die innere Schleife läuft nicht bis <span class="code-pill">hoehe</span>, sondern nur bis zur aktuellen Zeilennummer <span class="code-pill">i</span>!
+        </p>
+      </div>
+
+      <!-- Übung 5 (Kernziel 1: istPrimzahl) -->
+      <div class="question-card highlight-card">
+        <div class="question-header">
+          <div class="question-title">
+            <span class="question-num goal-badge">Übung 5 • Primzahltest</span>
+            Die Prüfmethode <span class="code-pill">boolean istPrimzahl(int n)</span> entwickeln
+          </div>
+          <span class="exercise-badge goal-pill">Wichtig für Übung 6</span>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.96rem; color: #1e293b;">
+          Ersetze den alten Platzhalter <span class="code-pill">boolean istPrimzahl()</span> in deiner Klasse <span class="code-pill">Rechner.java</span> durch eine vollwertige Methode mit Parameter:
+          <span class="code-pill">boolean istPrimzahl(int n)</span>.<br><br>
+          • Die Methode soll <span class="code-pill">true</span> zurückgeben, wenn <span class="code-pill">n</span> eine Primzahl ist, und <span class="code-pill">false</span>, wenn nicht.<br>
+          • Achte besonders auf die Grenzfälle <span class="code-pill">n &lt;= 1</span> (z. B. <span class="code-pill">0</span>, <span class="code-pill">1</span>, <span class="code-pill">-5</span> &rarr; <span class="code-pill">false</span>) und <span class="code-pill">2</span> (<span class="code-pill">true</span>).<br>
+          • Teste in BlueJ mit <span class="code-pill">1</span>, <span class="code-pill">2</span>, <span class="code-pill">9</span>, <span class="code-pill">13</span>, <span class="code-pill">25</span> und der Zahl <span class="code-pill">5436783</span> aus deinem alten Platzhalter!
+        </p>
+      </div>
+
+      <!-- Übung 6 (Kernziel 2: Primzahlen bis zur Grenze ausgeben) -->
+      <div class="question-card highlight-card">
+        <div class="question-header">
+          <div class="question-title">
+            <span class="question-num goal-badge">Übung 6 • Zielaufgabe</span>
+            Alle Primzahlen bis zu einer Grenze ausgeben
+          </div>
+          <span class="exercise-badge goal-pill">Zielaufgabe</span>
+        </div>
+        <p style="margin: 0.75rem 0 0 0; font-size: 0.96rem; color: #1e293b;">
+          a) Schreibe eine Methode <span class="code-pill">void primzahlenBis(int grenze)</span>, die alle Primzahlen von <span class="code-pill">2</span> bis einschließlich <span class="code-pill">grenze</span> auf der Konsole ausgibt.<br>
+          <strong>Wichtiges Prinzip:</strong> Du sollst den Primzahltest <em>nicht</em> neu programmieren, sondern innerhalb deiner <span class="code-pill">for</span>-Schleife einfach deine Methode <span class="code-pill">istPrimzahl(i)</span> aus Übung 5 aufrufen!<br><br>
+          b) <em>Erweiterung:</em> Zähle in derselben Methode mit einer Zählervariable <span class="code-pill">anzahl</span> mit, wie viele Primzahlen gefunden wurden, und gib das Ergebnis am Ende aus (z. B. bei <span class="code-pill">primzahlenBis(100)</span>: <span class="code-pill">25 Primzahlen</span>).<br>
+          c) <em>Profi-Knobelaufgabe (optional):</em> Warum reicht es in <span class="code-pill">istPrimzahl(int n)</span> eigentlich aus, die Schleife statt bis <span class="code-pill">i &lt; n</span> nur bis <span class="code-pill">i * i &lt;= n</span> (also bis $\sqrt{n}$) laufen zu lassen? Probiere danach <span class="code-pill">primzahlenBis(100000)</span> aus und vergleiche die Geschwindigkeit!
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 7: MERKSATZ-BOX (GEMINI.md Standard)
+         ======================================================== -->
+    <section>
+      <div class="merke-box">
+        <span class="merke-tag">MERKE</span>
+        <div class="merke-content">
+          <h3 class="merke-title" style="margin-top: 0;">1. Die Zählschleife (<span class="code-pill">for</span>-Schleife)</h3>
+          <p style="margin-bottom: 0.9rem;">
+            • Im Schleifenkopf stehen drei durch <span class="code-pill">;</span> getrennte Angaben: <span class="code-pill">for (Startwert; Laufbedingung; Schrittweite)</span>.<br>
+            • <strong>Ablauf:</strong> (1) Startwert einmal setzen &rarr; (2) Bedingung prüfen; wenn <span class="code-pill">true</span>, Block ausführen &rarr; (3) Schrittweite ausführen &rarr; zurück zu (2).<br>
+            • Gängige Schrittweiten: <span class="code-pill">i++</span> (+1), <span class="code-pill">i += 2</span> (+2), <span class="code-pill">i--</span> (-1 mit <span class="code-pill">&gt;=</span>) oder <span class="code-pill">i = i * 2</span> (Startwert dann nicht <span class="code-pill">0</span>!). Hinter <span class="code-pill">for (...)</span> steht <strong>kein</strong> Semikolon.
+          </p>
+
+          <h3 class="merke-title">2. Verschachtelte <span class="code-pill">for</span>-Schleifen (Schleife in der Schleife)</h3>
+          <p style="margin-bottom: 0.9rem;">
+            • Steht eine <span class="code-pill">for</span>-Schleife in einer anderen, braucht die innere Schleife einen <strong>eigenen</strong> Variablennamen (z. B. <span class="code-pill">j</span> statt <span class="code-pill">i</span>).<br>
+            • Für <strong>jeden</strong> Schritt der äußeren Schleife läuft die innere Schleife einmal komplett durch (bei $10$ außen und $10$ innen also $10 \cdot 10 = 100$ Durchläufe).<br>
+            • Bei Tabellen (wie dem kleinen 1×1) gehört <span class="code-pill">System.out.println();</span> für den Zeilenumbruch genau <strong>nach</strong> die innere Schleife.
+          </p>
+
+          <h3 class="merke-title">3. Zähler, Summen &amp; Methoden-Kombination</h3>
+          <p style="margin-bottom: 0;">
+            • Soll über alle Durchläufe etwas gezählt oder aufaddiert werden (<span class="code-pill">anzahl++</span>, <span class="code-pill">summe += i</span>), muss die Variable <strong>vor</strong> der Schleife angelegt werden.<br>
+            • Bei einer Prüfmethode wie <span class="code-pill">istPrimzahl(int n)</span> darf ein vorzeitiges <span class="code-pill">return false;</span> in der Schleife stehen, das abschließende <span class="code-pill">return true;</span> aber erst <strong>nach</strong> der Schleife.<br>
+            • Komplexe Aufgaben (z. B. <span class="code-pill">primzahlenBis(int grenze)</span>) werden übersichtlich, indem die Schleife eine bereits fertige Hilfsmethode wie <span class="code-pill">istPrimzahl(i)</span> aufruft.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========================================================
+       SCRIPTE
+       ======================================================== -->
+  <script>
+    const presets = {
+      1: {
+        start: 1,
+        end: 10,
+        stepType: 'add',
+        step: 1,
+        condOp: '<=',
+        mode: 'count',
+        codeHtml: '<span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 10</span>; <span class="code-step">i++</span>)\n{\n    <span class="code-type">System</span>.out.print(i + <span class="code-string">" "</span>);\n}'
+      },
+      2: {
+        start: 1,
+        end: 5000,
+        stepType: 'mul',
+        step: 2,
+        condOp: '<=',
+        mode: 'count',
+        codeHtml: '<span class="code-comment">// Aus Rechner.java: Potenzen von 2 bis 5000</span>\n<span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 5000</span>; <span class="code-step">i = i * 2</span>)\n{\n    <span class="code-type">System</span>.out.print(i + <span class="code-string">" "</span>);\n}'
+      },
+      3: {
+        start: 10,
+        end: 1,
+        stepType: 'add',
+        step: -1,
+        condOp: '>=',
+        mode: 'count',
+        codeHtml: '<span class="code-keyword">for</span> (<span class="code-start">int i = 10</span>; <span class="code-cond">i &gt;= 1</span>; <span class="code-step">i--</span>)\n{\n    <span class="code-type">System</span>.out.println(i);\n}\n<span class="code-type">System</span>.out.println(<span class="code-string">"Start!"</span>);'
+      },
+      4: {
+        start: 1,
+        end: 12,
+        stepType: 'add',
+        step: 1,
+        condOp: '<=',
+        mode: 'divisor',
+        target: 12,
+        codeHtml: '<span class="code-type">int</span> anzahl = <span class="code-num">0</span>;\n<span class="code-keyword">for</span> (<span class="code-start">int i = 1</span>; <span class="code-cond">i &lt;= 12</span>; <span class="code-step">i++</span>)\n{\n    <span class="code-keyword">if</span> (<span class="code-num">12</span> % i == <span class="code-num">0</span>) { <span class="code-type">System</span>.out.print(i + <span class="code-string">" "</span>); anzahl++; }\n}'
+      }
+    };
+
+    let activePresetId = 1;
+    let currentI = 1;
+    let roundCount = 0;
+    let divisorCount = 0;
+    let outputs = [];
+
+    function selectLoopPreset(id) {
+      activePresetId = id;
+      [1, 2, 3, 4].forEach(n => {
+        const b = document.getElementById('loop-btn-' + n);
+        if (b) b.classList.toggle('active', n === id);
+      });
+      resetLoop();
+    }
+
+    function checkCond(val, preset) {
+      return preset.condOp === '<=' ? val <= preset.end : val >= preset.end;
+    }
+
+    function nextI(val, preset) {
+      return preset.stepType === 'mul' ? val * preset.step : val + preset.step;
+    }
+
+    function renderLoopState() {
+      const p = presets[activePresetId];
+      document.getElementById('lab-loop-code').innerHTML = p.codeHtml;
+      const condOk = checkCond(currentI, p);
+
+      document.getElementById('lab-i-val').textContent = 'i = ' + currentI;
+      document.getElementById('lab-cond-val').textContent = currentI + ' ' + p.condOp + ' ' + p.end + ' (' + (condOk ? 'true' : 'false') + ')';
+
+      const extraTile = document.getElementById('lab-extra-tile');
+      const extraLabel = document.getElementById('lab-extra-label');
+      const extraVal = document.getElementById('lab-extra-val');
+
+      if (p.mode === 'divisor') {
+        extraLabel.textContent = 'Zähler (anzahl)';
+        extraVal.textContent = 'anzahl = ' + divisorCount;
+        extraTile.className = divisorCount > 0 ? 'lab-tile tile-success' : 'lab-tile';
+      } else {
+        extraLabel.textContent = 'Durchläufe';
+        extraVal.textContent = String(roundCount);
+        extraTile.className = 'lab-tile';
+      }
+
+      if (!condOk) {
+        document.getElementById('lab-status-val').textContent = 'Beendet (' + roundCount + ' Runden)';
+      } else {
+        document.getElementById('lab-status-val').textContent = 'Bereit (Runde ' + (roundCount + 1) + ')';
+      }
+
+      const conEl = document.getElementById('lab-console-lines');
+      if (outputs.length === 0) {
+        conEl.innerHTML = '<span style="color: #64748b;">(Noch keine Ausgabe – klicke auf „Nächster Durchlauf“.)</span>';
+      } else {
+        conEl.innerHTML = outputs.map(v => '<div>' + v + '</div>').join('');
+        conEl.parentElement.scrollTop = conEl.parentElement.scrollHeight;
+      }
+    }
+
+    function executeOneRound(p) {
+      if (p.mode === 'divisor') {
+        const rest = p.target % currentI;
+        if (rest === 0) {
+          divisorCount++;
+          outputs.push('i = ' + currentI + '  ->  12 % ' + currentI + ' == 0 (Teiler gefunden! anzahl = ' + divisorCount + ')');
+        } else {
+          outputs.push('<span style="color:#64748b;">i = ' + currentI + '  ->  12 % ' + currentI + ' == ' + rest + ' (kein Teiler)</span>');
+        }
+      } else {
+        outputs.push(String(currentI));
+      }
+      roundCount++;
+      currentI = nextI(currentI, p);
+
+      if (!checkCond(currentI, p)) {
+        if (activePresetId === 3) {
+          outputs.push('Start!');
+        } else if (p.mode === 'divisor') {
+          outputs.push('--- Schleife beendet: Insgesamt ' + divisorCount + ' Teiler ---');
+        }
+      }
+    }
+
+    function stepLoop() {
+      const p = presets[activePresetId];
+      if (!checkCond(currentI, p)) {
+        renderLoopState();
+        return;
+      }
+      executeOneRound(p);
+      renderLoopState();
+    }
+
+    function runAllLoop() {
+      const p = presets[activePresetId];
+      let guard = 0;
+      while (checkCond(currentI, p) && guard < 100) {
+        executeOneRound(p);
+        guard++;
+      }
+      renderLoopState();
+    }
+
+    function resetLoop() {
+      const p = presets[activePresetId];
+      currentI = p.start;
+      roundCount = 0;
+      divisorCount = 0;
+      outputs = [];
+      renderLoopState();
+    }
+
+    function checkTuev(cardId, optionNum, isCorrect, feedbackText) {
+      const card = document.getElementById(cardId);
+      const buttons = card.querySelectorAll('.tuev-btn');
+      const feedback = document.getElementById(cardId + '-fb');
+
+      buttons.forEach((btn, index) => {
+        btn.classList.remove('correct', 'wrong');
+        if (index + 1 === optionNum) {
+          if (isCorrect) btn.classList.add('correct');
+          else btn.classList.add('wrong');
+        }
+      });
+
+      feedback.style.display = 'block';
+      if (isCorrect) {
+        feedback.style.background = '#ecfdf5';
+        feedback.style.color = '#065f46';
+        feedback.style.border = '1.5px solid #a7f3d0';
+        feedback.innerHTML = '<strong>Richtig!</strong> ' + feedbackText;
+      } else {
+        feedback.style.background = '#fef2f2';
+        feedback.style.color = '#991b1b';
+        feedback.style.border = '1.5px solid #fecaca';
+        feedback.innerHTML = '<strong>Hinweis:</strong> ' + feedbackText;
+      }
+    }
+
+    // Mini-Labor für verschachtelte 4x4-Schleife
+    let nestI = 1;
+    let nestJ = 1;
+    let nestSteps = 0;
+    let nestRows = [];
+    let nestCurrentRow = [];
+
+    function renderNestedState() {
+      const finished = nestI > 4;
+      document.getElementById('nest-i-val').textContent = finished ? 'i = 5 (Ende)' : 'i = ' + nestI;
+      document.getElementById('nest-j-val').textContent = finished ? 'fertig' : 'j = ' + nestJ;
+      document.getElementById('nest-prod-val').textContent = finished ? 'Tabelle komplett' : (nestI + ' * ' + nestJ + ' = ' + (nestI * nestJ));
+      document.getElementById('nest-count-val').textContent = nestSteps + ' / 16';
+
+      const con = document.getElementById('nest-console-lines');
+      const allLines = [...nestRows];
+      if (nestCurrentRow.length > 0) {
+        allLines.push(nestCurrentRow.join('\t'));
+      }
+      if (allLines.length === 0) {
+        con.innerHTML = '<span style="color: #64748b;">(Noch keine Ausgabe – klicke auf „Nächster Schritt“.)</span>';
+      } else {
+        con.textContent = allLines.join('\n');
+      }
+    }
+
+    function executeOneNestedStep() {
+      if (nestI > 4) return;
+      nestCurrentRow.push(String(nestI * nestJ));
+      nestSteps++;
+      nestJ++;
+      if (nestJ > 4) {
+        nestRows.push(nestCurrentRow.join('\t'));
+        nestCurrentRow = [];
+        nestJ = 1;
+        nestI++;
+      }
+    }
+
+    function stepNested() {
+      executeOneNestedStep();
+      renderNestedState();
+    }
+
+    function runAllNested() {
+      while (nestI <= 4) {
+        executeOneNestedStep();
+      }
+      renderNestedState();
+    }
+
+    function resetNested() {
+      nestI = 1;
+      nestJ = 1;
+      nestSteps = 0;
+      nestRows = [];
+      nestCurrentRow = [];
+      renderNestedState();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      resetLoop();
+      resetNested();
+    });
+  </script>
+</body>
+</html>
