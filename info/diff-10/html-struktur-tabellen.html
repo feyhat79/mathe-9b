@@ -390,6 +390,48 @@
       color: #065f46;
     }
 
+    /* Aktive Mini-Schreibübungen in Phase 2 & 3 */
+    .mini-ex-box {
+      margin-top: 1.25rem;
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1.05rem 1.2rem;
+    }
+
+    .mini-ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 0.55rem;
+    }
+
+    .mini-ex-editor {
+      width: 100%;
+      min-height: 230px;
+      border: none;
+      padding: 0.85rem 1rem;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+      flex-grow: 1;
+    }
+
+    .mini-ex-preview {
+      width: 100%;
+      min-height: 230px;
+      border: none;
+      background: #ffffff;
+      flex-grow: 1;
+    }
+
     /* Phase 5: Verständnis-Aufgaben */
     .question-card {
       background: #ffffff;
@@ -499,12 +541,12 @@
       <div class="sheet-meta-row">
         <span>Informatik Differenzierung • Klasse 10</span>
         <span>Reihe: Webentwicklung &amp; Websites</span>
-        <span>Modul 3: HTML-Abschluss vor CSS</span>
+        <span>Modul 3: Seitenstruktur &amp; Datentabellen</span>
       </div>
       <h1>Professionelle Seitenstruktur &amp; Daten: Semantische Container &amp; Tabellen</h1>
       <p class="sheet-intro">
         Bisher lagen alle Überschriften, Absätze, Listen und Bilder einfach lose untereinander im <span class="code-pill">&lt;body&gt;</span>.
-        Bevor wir im nächsten Schritt mit <strong>CSS</strong> Farben und moderne Layouts gestalten, braucht jede professionelle Website einen klaren <strong>Grundriss aus semantischen Bereichen</strong> – und für strukturierte Daten (wie Spielpläne oder Zeiten) saubere <strong>HTML-Tabellen</strong>.
+        Bevor wir in der nächsten Einheit lernen, wie man Webseiten farbig und modern gestaltet, braucht jede professionelle Website einen klaren <strong>Grundriss aus semantischen Bereichen</strong> – und für strukturierte Daten (wie Trainingszeiten oder Stundenpläne) saubere <strong>HTML-Tabellen</strong>.
       </p>
     </header>
 
@@ -524,15 +566,15 @@
 
       <div class="note-columns">
         <div class="notebook-column col-purple">
-          <div class="col-title">• Ungeordneter Body (oder nur <span class="code-pill">&lt;div&gt;</span>)</div>
+          <div class="col-title">• Ungegliederter Body (alles lose wie bisher)</div>
           <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">body</span><span class="tok-b">&gt;</span>
-  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">h1</span><span class="tok-b">&gt;</span>Robotik-AG<span class="tok-b">&lt;/</span><span class="tok-t">h1&gt;</span><span class="tok-b">&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
-  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span>...<span class="tok-b">&lt;/</span><span class="tok-t">ul</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
-  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>Inhalt...<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
-  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>© 2026<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">h1</span><span class="tok-b">&gt;</span>Robotik-AG<span class="tok-b">&lt;/</span><span class="tok-t">h1</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span>...<span class="tok-b">&lt;/</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>Inhalt...<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>© 2026<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>
 <span class="tok-b">&lt;/</span><span class="tok-t">body</span><span class="tok-b">&gt;</span></pre>
           <p style="font-size: 0.92rem; color: #475569;">
-            <strong>Problem:</strong> „Div-Suppe“ – weder Browser noch Suchmaschinen noch Teammitglieder erkennen auf einen Blick, was Navigation, Hauptinhalt oder Fußzeile ist.
+            <strong>Problem:</strong> Alles steht flach untereinander – weder Browser noch Suchmaschinen noch Teammitglieder erkennen auf einen Blick, was Navigation, Hauptinhalt oder Fußzeile ist.
           </p>
         </div>
 
@@ -545,7 +587,7 @@
   <span class="tok-b">&lt;</span><span class="tok-t">footer</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>© 2026<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">footer</span><span class="tok-b">&gt;</span>
 <span class="tok-b">&lt;/</span><span class="tok-t">body</span><span class="tok-b">&gt;</span></pre>
           <p style="font-size: 0.92rem; color: #1e3a8a;">
-            <strong>Vorteil:</strong> Klare Rollen für Screenreader, Google und späteres CSS (z. B. lässt sich <span class="code-pill">nav</span> gezielt als blaue Leiste stylen). Das neutrale <span class="code-pill">&lt;div&gt;</span> nutzt man nur noch, wenn kein Fach-Tag passt!
+            <strong>Vorteil:</strong> Klare Rollen für Vorleseprogramme (Screenreader), Suchmaschinen (Google) und das spätere Design – jeder erkennt sofort, wo Menü, Hauptinhalt und Fußzeile stehen.
           </p>
         </div>
       </div>
@@ -561,7 +603,7 @@
       </div>
 
       <p>
-        Ohne CSS siehst du diese Container auf der fertigen Seite zunächst gar nicht – sie bilden das unsichtbare Skelett.
+        Auf der fertigen Webseite im Browser siehst du diese Container zunächst gar nicht – sie bilden das unsichtbare Skelett im Hintergrund.
         Klicke links auf einen Bereich im Website-Grundriss, um Aufgabe, Code-Beispiel und typische Fehler zu untersuchen:
       </p>
 
@@ -608,6 +650,48 @@
             <pre class="code-block" id="zoneCode" style="font-size: 0.82rem; padding: 0.75rem 1rem;"></pre>
           </div>
           <div class="inspector-pitfall" id="zonePitfall"></div>
+        </div>
+      </div>
+
+      <!-- AKTIVE SCHREIB-ÜBUNG 1: SELBST STRUKTURIEREN -->
+      <div class="mini-ex-box" id="uebung-bereiche">
+        <div class="mini-ex-head">
+          <div>
+            <span class="auftrag-badge">Aktive Übung 1</span>
+            <strong style="color: #1e3a8a; margin-left: 6px; font-size: 1.02rem;">Schreibe selbst: Gliedere die lose Seite in 5 Bereiche!</strong>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-lab" onclick="resetMiniEx1()">Zurücksetzen</button>
+            <button type="button" class="btn-lab" onclick="solveMiniEx1()">Lösung zeigen</button>
+          </div>
+        </div>
+        <p style="font-size: 0.93rem; margin-bottom: 0.75rem;">
+          Links stehen alle Elemente noch lose im <span class="code-pill">&lt;body&gt;</span>. Ergänze selbst die fehlenden Container-Tags <span class="code-pill">&lt;header&gt;...&lt;/header&gt;</span>, <span class="code-pill">&lt;nav&gt;...&lt;/nav&gt;</span>, <span class="code-pill">&lt;main&gt;...&lt;/main&gt;</span>, zweimal <span class="code-pill">&lt;section&gt;...&lt;/section&gt;</span> und <span class="code-pill">&lt;footer&gt;...&lt;/footer&gt;</span>. Rechts siehst du im Röntgenblick sofort, ob deine Boxen stimmen!
+        </p>
+
+        <div class="lab-split">
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span>Dein HTML-Code (selbst ergänzen)</span>
+              <span style="font-weight: 500; color: #64748b;">Tab = 2 Leerzeichen</span>
+            </div>
+            <textarea id="miniEx1Editor" class="mini-ex-editor" spellcheck="false" aria-label="Aktive Übung 1 HTML Editor"></textarea>
+          </div>
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span>Röntgenblick-Vorschau</span>
+              <span style="font-weight: 600; color: #1e3a8a;">Live</span>
+            </div>
+            <iframe id="miniEx1Preview" class="mini-ex-preview" sandbox="" title="Aktive Übung 1 Vorschau"></iframe>
+          </div>
+        </div>
+
+        <div class="check-strip" style="margin-top: 0.75rem;">
+          <span class="check-pill" id="m1-header">&lt;header&gt; umschließt &lt;h1&gt;</span>
+          <span class="check-pill" id="m1-nav">&lt;nav&gt; umschließt &lt;ul&gt;</span>
+          <span class="check-pill" id="m1-main">Genau 1× &lt;main&gt;</span>
+          <span class="check-pill" id="m1-sections">2× &lt;section&gt; in &lt;main&gt;</span>
+          <span class="check-pill" id="m1-footer">&lt;footer&gt; am Seitenende</span>
         </div>
       </div>
     </section>
@@ -690,6 +774,48 @@
           </p>
         </div>
       </div>
+
+      <!-- AKTIVE SCHREIB-ÜBUNG 2: TABELLE SELBST CODIEREN -->
+      <div class="mini-ex-box" id="uebung-tabelle">
+        <div class="mini-ex-head">
+          <div>
+            <span class="auftrag-badge">Aktive Übung 2</span>
+            <strong style="color: #1e3a8a; margin-left: 6px; font-size: 1.02rem;">Schreibe selbst: Deine erste HTML-Tabelle (2 Spalten, 2 Zeilen)</strong>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-lab" onclick="resetMiniEx2()">Zurücksetzen</button>
+            <button type="button" class="btn-lab" onclick="solveMiniEx2()">Beispiel zeigen</button>
+          </div>
+        </div>
+        <p style="font-size: 0.93rem; margin-bottom: 0.75rem;">
+          Erstelle im Editor eine saubere Datentabelle für <strong>2 Schulfächer und ihren Wochentag</strong>:
+          Nutze <span class="code-pill">&lt;thead&gt;</span> mit einer Kopfzeile (<span class="code-pill">&lt;tr&gt;</span> und zwei <span class="code-pill">&lt;th&gt;</span>-Zellen: <em>Fach</em>, <em>Wochentag</em>) sowie <span class="code-pill">&lt;tbody&gt;</span> mit mindestens <strong>zwei</strong> Datenzeilen (<span class="code-pill">&lt;tr&gt;</span> und je zwei <span class="code-pill">&lt;td&gt;</span>-Zellen).
+        </p>
+
+        <div class="lab-split">
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span>Dein Tabellen-Code</span>
+              <span style="font-weight: 500; color: #64748b;">Tab = 2 Leerzeichen</span>
+            </div>
+            <textarea id="miniEx2Editor" class="mini-ex-editor" style="min-height: 205px;" spellcheck="false" aria-label="Aktive Übung 2 Tabellen Editor"></textarea>
+          </div>
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span>Gerenderte Tabelle</span>
+              <span style="font-weight: 600; color: #1e3a8a;">Live</span>
+            </div>
+            <iframe id="miniEx2Preview" class="mini-ex-preview" style="min-height: 205px;" sandbox="" title="Aktive Übung 2 Vorschau"></iframe>
+          </div>
+        </div>
+
+        <div class="check-strip" style="margin-top: 0.75rem;">
+          <span class="check-pill" id="m2-thead">&lt;thead&gt; mit &lt;tr&gt; &amp; 2× &lt;th&gt;</span>
+          <span class="check-pill" id="m2-tbody">&lt;tbody&gt; vorhanden</span>
+          <span class="check-pill" id="m2-rows">Mind. 2 Datenzeilen (&lt;tr&gt;)</span>
+          <span class="check-pill" id="m2-cells">Mind. 4 Datenzellen (&lt;td&gt;)</span>
+        </div>
+      </div>
     </section>
 
     <!-- ========================================================
@@ -702,18 +828,18 @@
       </div>
 
       <p style="margin-bottom: 0.85rem;">
-        Semantische Container sind ohne CSS normalerweise unsichtbar. Schalte hier den <strong>Container-Röntgenblick</strong> ein, um sofort in der Vorschau zu sehen, wie deine <span class="code-pill">&lt;header&gt;</span>-, <span class="code-pill">&lt;nav&gt;</span>-, <span class="code-pill">&lt;main&gt;</span>-, <span class="code-pill">&lt;section&gt;</span>- und <span class="code-pill">&lt;footer&gt;</span>-Boxen ineinander liegen!
+        Semantische Container sind im normalen Browser zunächst unsichtbar. Schalte hier den <strong>Container-Röntgenblick</strong> ein, um sofort in der Vorschau zu sehen, wie deine <span class="code-pill">&lt;header&gt;</span>-, <span class="code-pill">&lt;nav&gt;</span>-, <span class="code-pill">&lt;main&gt;</span>-, <span class="code-pill">&lt;section&gt;</span>- und <span class="code-pill">&lt;footer&gt;</span>-Boxen ineinander liegen!
       </p>
 
       <div class="auftrag-box">
         <div class="auftrag-header">
           <span class="auftrag-badge">Praxisauftrag</span>
-          <span class="auftrag-title">Baue das fertige HTML-Skelett für die CSS-Phase</span>
+          <span class="auftrag-title">Erweitere dein Wissen zum vollständigen HTML-Skelett</span>
         </div>
         <ol class="step-list">
           <li><strong>Aufgabe A (Röntgenblick erkunden):</strong> Schalte bei <em>„1. Demo: Vereinsseite“</em> den Röntgenblick ein und aus. Beobachte, welche Bereiche innerhalb von <span class="code-pill">&lt;main&gt;</span> liegen und welche außerhalb.</li>
           <li><strong>Aufgabe B (Fehler-Detektiv):</strong> Lade <em>„2. Fehler-Code (4 Fehler)“</em> und korrigiere alle 4 Struktur- und Tabellenfehler (doppeltes <span class="code-pill">&lt;main&gt;</span>, Zelle ohne <span class="code-pill">&lt;tr&gt;</span>, fehlende <span class="code-pill">&lt;th&gt;</span>-Kopfzellen, <span class="code-pill">&lt;footer&gt;</span> im falschen Bereich).</li>
-          <li><strong>Aufgabe C (Projekt-Skelett):</strong> Lade <em>„3. Projekt-Skelett“</em> und gestalte eine thematisch vollständige Startseite (z. B. für deinen Verein, ein Spiel oder eine Schul-AG) mit allen 5 semantischen Bereichen und einer sinnvollen Datentabelle (mindestens 3 Spalten und 2 Datenzeilen). Erreiche alle 6 grünen Checks und speichere die Datei als <span class="code-pill">index.html</span>.</li>
+          <li><strong>Aufgabe C (Projekt-Skelett):</strong> Lade <em>„3. Projekt-Skelett“</em> und baue damit eine vollständige Startseite (gerne passend zu deiner eigenen Mini-Website aus Modul 2) mit allen 5 semantischen Bereichen und einer sinnvollen Datentabelle (mindestens 3 Spalten und 2 Datenzeilen). Erreiche alle 6 grünen Checks und speichere die Datei als <span class="code-pill">index.html</span>.</li>
         </ol>
       </div>
 
@@ -779,17 +905,17 @@
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
-          <strong>Antwort:</strong> <span class="code-pill">&lt;head&gt;</span> enthält <strong>unsichtbare Metadaten</strong> für den Browser (UTF-8, Tab-Titel, CSS-Link) und steht <em>vor</em> dem Body. <span class="code-pill">&lt;header&gt;</span> liegt hingegen <strong>sichtbar im <span class="code-pill">&lt;body&gt;</span></strong> ganz oben auf der Webseite (z. B. mit Hauptüberschrift <span class="code-pill">&lt;h1&gt;</span>, Logo oder Untertitel).
+          <strong>Antwort:</strong> <span class="code-pill">&lt;head&gt;</span> enthält <strong>unsichtbare Metadaten</strong> für den Browser (z. B. UTF-8 und den Tab-Titel) und steht <em>vor</em> dem Body. <span class="code-pill">&lt;header&gt;</span> liegt hingegen <strong>sichtbar im <span class="code-pill">&lt;body&gt;</span></strong> ganz oben auf der Webseite (z. B. mit Hauptüberschrift <span class="code-pill">&lt;h1&gt;</span>, Logo oder Untertitel).
         </div>
       </div>
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">2</span> Warum sind <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> und <code>&lt;main&gt;</code> besser als vier anonyme <code>&lt;div&gt;</code>-Container?</div>
+          <div class="question-title"><span class="q-badge">2</span> Warum sind <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> und <code>&lt;main&gt;</code> besser, als alle Elemente einfach lose in den <code>&lt;body&gt;</code> zu schreiben?</div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
-          <strong>Antwort:</strong> Semantische Tags beschreiben die <strong>inhaltliche Rolle</strong> eines Bereichs. Screenreader können so direkt zum Hauptinhalt (<span class="code-pill">&lt;main&gt;</span>) springen, Suchmaschinen erkennen den Kerninhalt besser, und der Quelltext ist für Menschen im Team deutlich lesbarer und einfacher mit CSS zu gestalten.
+          <strong>Antwort:</strong> Semantische Tags beschreiben die <strong>inhaltliche Rolle</strong> eines Bereichs. Screenreader können so direkt zum Hauptinhalt (<span class="code-pill">&lt;main&gt;</span>) springen, Suchmaschinen erkennen den Kerninhalt besser, und der Quelltext ist für Menschen im Team deutlich übersichtlicher und später leichter zu gestalten.
         </div>
       </div>
 
@@ -799,7 +925,7 @@
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
-          <strong>Antwort:</strong> <span class="code-pill">&lt;th&gt;</span> (<em>Table Header</em>) markiert eine Zelle semantisch als <strong>Spalten- oder Zeilenüberschrift</strong>. Browser und Vorleseprogramme ordnen dadurch jede Datenzelle (<span class="code-pill">&lt;td&gt;</span>) eindeutig ihrer Überschrift zu – und CSS kann Kopfzellen getrennt stylen.
+          <strong>Antwort:</strong> <span class="code-pill">&lt;th&gt;</span> (<em>Table Header</em>) markiert eine Zelle semantisch als <strong>Spalten- oder Zeilenüberschrift</strong>. Browser und Vorleseprogramme ordnen dadurch jede Datenzelle (<span class="code-pill">&lt;td&gt;</span>) eindeutig ihrer Überschrift zu – und später lassen sich Kopfzellen getrennt von Datenzellen gestalten.
         </div>
       </div>
 
@@ -819,7 +945,7 @@
         <div class="merke-title">Semantische Seitenstruktur &amp; HTML-Tabellen</div>
         <div class="merke-content">
           <p style="margin-bottom: 0.6rem;">
-            <strong>1. Semantische Container (Grundriss im <span class="code-pill">&lt;body&gt;</span>):</strong> Statt anonymer <span class="code-pill">&lt;div&gt;</span>-Blöcke gliedern HTML5-Container den Aufbau nach Bedeutung:
+            <strong>1. Semantische Container (Grundriss im <span class="code-pill">&lt;body&gt;</span>):</strong> Statt alles lose untereinander zu schreiben, gliedern HTML5-Container den Aufbau nach Bedeutung:
           </p>
           <ul style="margin: 0 0 0.65rem 1.35rem; line-height: 1.58;">
             <li><span class="code-pill">&lt;header&gt;</span> (sichtbarer Kopfbereich – nicht verwechseln mit <span class="code-pill">&lt;head&gt;</span>!)</li>
@@ -834,7 +960,7 @@
       </div>
 
       <div class="future-note">
-        <strong>Ausblick auf Modul 4 (Einstieg in CSS):</strong> Dein HTML-Fundament steht! Ab dem nächsten Modul verknüpfen wir eine eigene <span class="code-pill">style.css</span> im <span class="code-pill">&lt;head&gt;</span> und gestalten genau diese Bereiche (<span class="code-pill">header</span>, <span class="code-pill">nav</span>, <span class="code-pill">section</span>, <span class="code-pill">table</span>, <span class="code-pill">footer</span>) mit Farben, Schriften, Rahmen und dem Box-Modell.
+        <strong>Ausblick auf Modul 4 (Design &amp; Gestaltung):</strong> Dein HTML-Fundament steht! In der nächsten Einheit lernst du, wie wir deine Bereiche (<span class="code-pill">header</span>, <span class="code-pill">nav</span>, <span class="code-pill">section</span>, <span class="code-pill">table</span>, <span class="code-pill">footer</span>) mit einer eigenen Design-Datei farbig und modern gestalten.
       </div>
     </section>
 
@@ -855,7 +981,7 @@
       {
         badge: 'Bereich 2 • Navigationsleiste',
         title: '<nav> ... </nav>',
-        text: 'Bündelt die wichtigsten Navigationslinks der Website – fast immer als ungeordnete Liste (<ul>) mit <li> und <a href="...">. Später in CSS machen wir daraus eine waagerechte Menüleiste.',
+        text: 'Bündelt die wichtigsten Navigationslinks der Website – fast immer als ungeordnete Liste (<ul>) mit <li> und <a href="...">. So lässt sich das Menü später leicht als eigene Leiste gestalten.',
         code: `<nav>\n  <ul>\n    <li><a href="index.html">Startseite</a></li>\n    <li><a href="termine.html">Termine</a></li>\n    <li><a href="kontakt.html">Kontakt</a></li>\n  </ul>\n</nav>`,
         pitfall: '<strong>Merke:</strong> Nicht jeder einzelne Link im Fließtext braucht ein <code>&lt;nav&gt;</code> – es gehört nur um Hauptmenüs.'
       },
@@ -871,7 +997,7 @@
         title: '<section> ... </section>',
         text: 'Unterteilt den Hauptinhalt (<main>) in thematisch zusammengehörige Abschnitte (z. B. „Über uns“, „Trainingszeiten“, „Erfolge“). Jede <section> beginnt im Idealfall mit einer eigenen <h2>-Überschrift.',
         code: `<section>\n  <h2>Trainingszeiten</h2>\n  <p>Wir treffen uns zweimal pro Woche:</p>\n  <table>...</table>\n</section>`,
-        pitfall: '<strong>CSS-Vorteil:</strong> Jede <code>&lt;section&gt;</code> lässt sich später mit wenigen CSS-Zeilen als schicke weiße Karte mit Rahmen darstellen.'
+        pitfall: '<strong>Struktur-Vorteil:</strong> Jede <code>&lt;section&gt;</code> bündelt genau ein Unterthema – später lässt sich jeder Themenblock einzeln als eigene Karte gestalten.'
       },
       {
         badge: 'Bereich 5 • Fußbereich',
@@ -1196,6 +1322,163 @@
     /* Initialisierung */
     selectZone(0);
     loadPreset(0);
+
+    /* ========================================================================
+       AKTIVE ÜBUNG 1 (PHASE 2): BEREICHE SELBST SCHREIBEN
+       ======================================================================== */
+    const miniEx1Start = `<!-- Ergänze <header>, <nav>, <main>, 2x <section> und <footer>! -->
+<h1>Schul-Kiosk</h1>
+<p>Leckere Snacks in jeder Pause</p>
+
+<ul>
+  <li><a href="index.html">Angebot</a></li>
+  <li><a href="zeiten.html">Öffnungszeiten</a></li>
+</ul>
+
+<h2>Heute frisch</h2>
+<p>Laugenbrezeln und belegte Brötchen.</p>
+
+<h2>Wo findest du uns?</h2>
+<p>Im Erdgeschoss neben der Aula.</p>
+
+<p>Schülerfirma Diff-10 • 2026</p>`;
+
+    const miniEx1Solution = `<header>
+  <h1>Schul-Kiosk</h1>
+  <p>Leckere Snacks in jeder Pause</p>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="index.html">Angebot</a></li>
+    <li><a href="zeiten.html">Öffnungszeiten</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section>
+    <h2>Heute frisch</h2>
+    <p>Laugenbrezeln und belegte Brötchen.</p>
+  </section>
+
+  <section>
+    <h2>Wo findest du uns?</h2>
+    <p>Im Erdgeschoss neben der Aula.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Schülerfirma Diff-10 • 2026</p>
+</footer>`;
+
+    const miniEx1Editor = document.getElementById('miniEx1Editor');
+    const miniEx1Preview = document.getElementById('miniEx1Preview');
+
+    function updateMiniEx1() {
+      const code = miniEx1Editor.value;
+      miniEx1Preview.srcdoc = xrayStyleBlock + code;
+
+      const headerMatch = code.match(/<header\b[^>]*>([\s\S]*?)<\/header>/i);
+      const navMatch = code.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/i);
+      const mainMatches = code.match(/<main\b[^>]*>([\s\S]*?)<\/main>/gi) || [];
+      const mainInner = mainMatches.length === 1 ? mainMatches[0] : '';
+      const secInMain = mainInner.match(/<section\b[^>]*>[\s\S]*?<\/section>/gi) || [];
+      const footerMatch = code.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i);
+
+      setCheck('m1-header', Boolean(headerMatch && /<h1\b/i.test(headerMatch[1])));
+      setCheck('m1-nav', Boolean(navMatch && /<ul\b/i.test(navMatch[1])));
+      setCheck('m1-main', mainMatches.length === 1);
+      setCheck('m1-sections', secInMain.length >= 2);
+      setCheck('m1-footer', Boolean(footerMatch && /Schülerfirma/i.test(footerMatch[1])));
+    }
+
+    function resetMiniEx1() {
+      miniEx1Editor.value = miniEx1Start;
+      updateMiniEx1();
+    }
+
+    function solveMiniEx1() {
+      miniEx1Editor.value = miniEx1Solution;
+      updateMiniEx1();
+    }
+
+    /* ========================================================================
+       AKTIVE ÜBUNG 2 (PHASE 3): EIGENE TABELLE CODIEREN
+       ======================================================================== */
+    const miniEx2Start = `<table>
+  <!-- 1. Ergänze hier <thead> mit <tr> und zwei <th> (Fach, Wochentag) -->
+
+  <!-- 2. Ergänze hier <tbody> mit mindestens 2 Zeilen (<tr> und je zwei <td>) -->
+
+</table>`;
+
+    const miniEx2Solution = `<table>
+  <thead>
+    <tr>
+      <th>Fach</th>
+      <th>Wochentag</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Informatik</td>
+      <td>Donnerstag</td>
+    </tr>
+    <tr>
+      <td>Sport</td>
+      <td>Dienstag</td>
+    </tr>
+  </tbody>
+</table>`;
+
+    const miniEx2Editor = document.getElementById('miniEx2Editor');
+    const miniEx2Preview = document.getElementById('miniEx2Preview');
+
+    function updateMiniEx2() {
+      const code = miniEx2Editor.value;
+      miniEx2Preview.srcdoc = baseTableStyle + code;
+
+      const theadMatch = code.match(/<thead\b[^>]*>([\s\S]*?)<\/thead>/i);
+      const thCount = theadMatch ? (theadMatch[1].match(/<th\b[^>]*>[\s\S]*?<\/th>/gi) || []).length : 0;
+      const tbodyMatch = code.match(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i);
+      const tbodyBody = tbodyMatch ? tbodyMatch[1] : '';
+      const dataRows = (tbodyBody.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || []).filter((r) => /<td\b/i.test(r));
+      const tdCount = (tbodyBody.match(/<td\b[^>]*>[\s\S]*?<\/td>/gi) || []).length;
+
+      setCheck('m2-thead', Boolean(theadMatch && /<tr\b/i.test(theadMatch[1]) && thCount >= 2));
+      setCheck('m2-tbody', Boolean(tbodyMatch));
+      setCheck('m2-rows', dataRows.length >= 2);
+      setCheck('m2-cells', tdCount >= 4);
+    }
+
+    function resetMiniEx2() {
+      miniEx2Editor.value = miniEx2Start;
+      updateMiniEx2();
+    }
+
+    function solveMiniEx2() {
+      miniEx2Editor.value = miniEx2Solution;
+      updateMiniEx2();
+    }
+
+    [miniEx1Editor, miniEx2Editor].forEach((ed) => {
+      ed.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 2;
+          if (this === miniEx1Editor) updateMiniEx1(); else updateMiniEx2();
+        }
+      });
+    });
+
+    miniEx1Editor.addEventListener('input', updateMiniEx1);
+    miniEx2Editor.addEventListener('input', updateMiniEx2);
+
+    resetMiniEx1();
+    resetMiniEx2();
   </script>
 </body>
 </html>
