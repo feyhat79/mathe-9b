@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>HTML Modul 3: Semantische Struktur &amp; Tabellen | Informatik Diff-10</title>
+
+  <!-- Google Fonts: JetBrains Mono für saubere Quelltext-Darstellung -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Zentrales Web-Modul Stylesheet (Schulheft-, Tafelbild- & Lernatelier-Stil) -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <style>
+    :root {
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+      --code-border: #334155;
+      --tag-blue: #93c5fd;
+      --tag-bracket: #94a3b8;
+      --tag-attr: #fde047;
+      --tag-val: #86efac;
+      --tag-comment: #64748b;
+    }
+
+    .code-pill {
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    pre.code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.87rem;
+      line-height: 1.56;
+      overflow-x: auto;
+      margin: 0.85rem 0;
+      border: 1px solid var(--code-border);
+    }
+
+    .tok-b { color: var(--tag-bracket); }
+    .tok-t { color: var(--tag-blue); font-weight: 700; }
+    .tok-a { color: var(--tag-attr); font-weight: 600; }
+    .tok-v { color: var(--tag-val); }
+    .tok-c { color: var(--tag-comment); font-style: italic; }
+
+    .auftrag-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.15rem 1.4rem;
+      margin: 1.1rem 0;
+    }
+
+    .auftrag-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .auftrag-badge {
+      background: var(--ink-blue);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .auftrag-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink-blue);
+    }
+
+    /* Phase 2: Interaktiver Wireframe-Inspektor */
+    .wireframe-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .wireframe-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wireframe-canvas {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wf-zone {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      border-radius: 6px;
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .wf-zone:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .wf-zone.active {
+      border-color: #1e3a8a;
+      background: #dbeafe;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.14);
+    }
+
+    .wf-zone-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      display: block;
+    }
+
+    .wf-zone-desc {
+      font-size: 0.84rem;
+      color: #475569;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .wf-main-box {
+      border: 2px dashed #93c5fd;
+      border-radius: 7px;
+      padding: 8px;
+      background: #f8fbff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wf-section-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .inspector-detail {
+      background: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1.25rem;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .inspector-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 4px;
+      background: #dbeafe;
+      color: #1e3a8a;
+      margin-bottom: 0.55rem;
+      text-transform: uppercase;
+    }
+
+    .inspector-detail h3 {
+      font-size: 1.15rem;
+      color: var(--ink-blue);
+      margin-bottom: 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .inspector-pitfall {
+      margin-top: 0.85rem;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.9rem;
+      color: #111827;
+    }
+
+    /* Phase 3: Tabellen-Demo */
+    .demo-table-wrap {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 1rem;
+      margin-top: 0.7rem;
+    }
+
+    .demo-html-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    .demo-html-table th,
+    .demo-html-table td {
+      border: 1.5px solid #94a3b8;
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .demo-html-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    /* Phase 4: Live-HTML-Labor */
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.9rem;
+    }
+
+    .lab-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-lab {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-lab:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .btn-lab.active {
+      background: var(--ink-blue);
+      border-color: var(--ink-blue);
+      color: #ffffff;
+    }
+
+    .btn-lab-primary {
+      background: #047857;
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    .btn-lab-primary:hover {
+      background: #065f46;
+      border-color: #065f46;
+      color: #ffffff;
+    }
+
+    .btn-xray-toggle {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-xray-toggle.on {
+      background: #d97706;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .lab-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lab-pane {
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .lab-pane-head {
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    #htmlEditor {
+      width: 100%;
+      min-height: 400px;
+      border: none;
+      padding: 1rem;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+      flex-grow: 1;
+    }
+
+    #htmlPreview {
+      width: 100%;
+      min-height: 400px;
+      border: none;
+      background: #ffffff;
+      flex-grow: 1;
+    }
+
+    .check-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .check-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .check-pill.ok {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    /* Phase 5: Verständnis-Aufgaben */
+    .question-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.15rem 1.35rem;
+      margin: 1rem 0;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .question-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--ink-blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .btn-reveal {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1.5px solid #1e3a8a;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reveal:hover {
+      background: #eff6ff;
+    }
+
+    .answer-panel {
+      display: none;
+      margin-top: 0.9rem;
+      padding: 0.95rem 1.1rem;
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .answer-panel.open {
+      display: block;
+    }
+
+    .step-list {
+      margin: 0.6rem 0 0 1.25rem;
+      line-height: 1.65;
+    }
+
+    .step-list li {
+      margin-bottom: 0.45rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       PRESENTER-BAR (KAPITEL-NAVIGATION)
+       ======================================================== -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht Diff-10</a>
+      <span class="presenter-title">Informatik Diff-10 • Webentwicklung (HTML &amp; Websites)</span>
+      <span class="presenter-tag">Modul 3 • Struktur &amp; Tabellen</span>
+    </div>
+    <div class="presenter-actions">
+      <a href="html-einstieg.html" class="presenter-tab-btn">1. Einstieg &amp; Grundgerüst</a>
+      <a href="html-listen-links-bilder.html" class="presenter-tab-btn">2. Listen, Links &amp; Bilder</a>
+      <a href="html-struktur-tabellen.html" class="presenter-tab-btn active">3. Struktur &amp; Tabellen</a>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- ========================================================
+         DECKBLATT-HEADER
+         ======================================================== -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Informatik Differenzierung • Klasse 10</span>
+        <span>Reihe: Webentwicklung &amp; Websites</span>
+        <span>Modul 3: HTML-Abschluss vor CSS</span>
+      </div>
+      <h1>Professionelle Seitenstruktur &amp; Daten: Semantische Container &amp; Tabellen</h1>
+      <p class="sheet-intro">
+        Bisher lagen alle Überschriften, Absätze, Listen und Bilder einfach lose untereinander im <span class="code-pill">&lt;body&gt;</span>.
+        Bevor wir im nächsten Schritt mit <strong>CSS</strong> Farben und moderne Layouts gestalten, braucht jede professionelle Website einen klaren <strong>Grundriss aus semantischen Bereichen</strong> – und für strukturierte Daten (wie Spielpläne oder Zeiten) saubere <strong>HTML-Tabellen</strong>.
+      </p>
+    </header>
+
+    <!-- ========================================================
+         PHASE 1: WARUM SEMANTISCHE CONTAINER?
+         ======================================================== -->
+    <section class="sheet-card" id="semantik">
+      <div class="task-title">
+        <span class="task-number">1</span>
+        <span>Ausgangslage: Vom losen Text zum Haus-Grundriss</span>
+      </div>
+
+      <p>
+        Stell dir ein Haus vor, bei dem Bett, Herd, Schreibtisch und Waschbecken alle lose in einer einzigen großen Halle stehen.
+        Genau so wirkt ein <span class="code-pill">&lt;body&gt;</span> ohne Gliederung. Mit <span class="highlighter">semantischen HTML5-Containern</span> teilen wir die Webseite in logische Räume auf – jeder Raum trägt einen Namen, der genau seine Aufgabe verrät:
+      </p>
+
+      <div class="note-columns">
+        <div class="notebook-column col-purple">
+          <div class="col-title">• Ungeordneter Body (oder nur <span class="code-pill">&lt;div&gt;</span>)</div>
+          <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">body</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">h1</span><span class="tok-b">&gt;</span>Robotik-AG<span class="tok-b">&lt;/</span><span class="tok-t">h1&gt;</span><span class="tok-b">&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span>...<span class="tok-b">&lt;/</span><span class="tok-t">ul</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>Inhalt...<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">div</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>© 2026<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">div</span><span class="tok-b">&gt;</span>
+<span class="tok-b">&lt;/</span><span class="tok-t">body</span><span class="tok-b">&gt;</span></pre>
+          <p style="font-size: 0.92rem; color: #475569;">
+            <strong>Problem:</strong> „Div-Suppe“ – weder Browser noch Suchmaschinen noch Teammitglieder erkennen auf einen Blick, was Navigation, Hauptinhalt oder Fußzeile ist.
+          </p>
+        </div>
+
+        <div class="notebook-column col-blue">
+          <div class="col-title">• Saubere semantische Struktur (HTML5)</div>
+          <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">body</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">header</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">h1</span><span class="tok-b">&gt;</span>Robotik-AG<span class="tok-b">&lt;/</span><span class="tok-t">h1</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">header</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">nav</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">ul</span><span class="tok-b">&gt;</span>...<span class="tok-b">&lt;/</span><span class="tok-t">ul</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">nav</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">main</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">section</span><span class="tok-b">&gt;</span>...<span class="tok-b">&lt;/</span><span class="tok-t">section</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">main</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">footer</span><span class="tok-b">&gt;</span><span class="tok-b">&lt;</span><span class="tok-t">p</span><span class="tok-b">&gt;</span>© 2026<span class="tok-b">&lt;/</span><span class="tok-t">p</span><span class="tok-b">&gt;&lt;/</span><span class="tok-t">footer</span><span class="tok-b">&gt;</span>
+<span class="tok-b">&lt;/</span><span class="tok-t">body</span><span class="tok-b">&gt;</span></pre>
+          <p style="font-size: 0.92rem; color: #1e3a8a;">
+            <strong>Vorteil:</strong> Klare Rollen für Screenreader, Google und späteres CSS (z. B. lässt sich <span class="code-pill">nav</span> gezielt als blaue Leiste stylen). Das neutrale <span class="code-pill">&lt;div&gt;</span> nutzt man nur noch, wenn kein Fach-Tag passt!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 2: INTERAKTIVER WEBSITE-GRUNDRISS-INSPEKTOR
+         ======================================================== -->
+    <section class="sheet-card" id="grundriss">
+      <div class="task-title">
+        <span class="task-number">2</span>
+        <span>Bauplan-Inspektor: Die 5 wichtigsten semantischen Bereiche</span>
+      </div>
+
+      <p>
+        Ohne CSS siehst du diese Container auf der fertigen Seite zunächst gar nicht – sie bilden das unsichtbare Skelett.
+        Klicke links auf einen Bereich im Website-Grundriss, um Aufgabe, Code-Beispiel und typische Fehler zu untersuchen:
+      </p>
+
+      <div class="wireframe-grid">
+        <div class="wireframe-canvas" id="wfCanvas">
+          <button type="button" class="wf-zone active" onclick="selectZone(0)">
+            <span class="wf-zone-tag">&lt;header&gt; ... &lt;/header&gt;</span>
+            <span class="wf-zone-desc">Kopfbereich: Website-Titel, Logo, Slogan</span>
+          </button>
+
+          <button type="button" class="wf-zone" onclick="selectZone(1)">
+            <span class="wf-zone-tag">&lt;nav&gt; ... &lt;/nav&gt;</span>
+            <span class="wf-zone-desc">Hauptnavigation: Liste der internen Links</span>
+          </button>
+
+          <div class="wf-main-box">
+            <button type="button" class="wf-zone" onclick="selectZone(2)">
+              <span class="wf-zone-tag">&lt;main&gt; ... &lt;/main&gt;</span>
+              <span class="wf-zone-desc">Hauptinhalt der Seite (genau 1× pro HTML-Datei!)</span>
+            </button>
+            <div class="wf-section-row">
+              <button type="button" class="wf-zone" onclick="selectZone(3)">
+                <span class="wf-zone-tag">&lt;section&gt;</span>
+                <span class="wf-zone-desc">Themenblock 1 (mit &lt;h2&gt;)</span>
+              </button>
+              <button type="button" class="wf-zone" onclick="selectZone(3)">
+                <span class="wf-zone-tag">&lt;section&gt;</span>
+                <span class="wf-zone-desc">Themenblock 2 (mit &lt;h2&gt;)</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="wf-zone" onclick="selectZone(4)">
+            <span class="wf-zone-tag">&lt;footer&gt; ... &lt;/footer&gt;</span>
+            <span class="wf-zone-desc">Fußbereich: Autoren, Stand, Quellen, Kontakt</span>
+          </button>
+        </div>
+
+        <div class="inspector-detail" id="zoneDetail">
+          <div>
+            <span class="inspector-badge" id="zoneBadge">Bereich 1 • Seitenkopf</span>
+            <h3 id="zoneTitle">&lt;header&gt; ... &lt;/header&gt;</h3>
+            <p id="zoneText"></p>
+            <pre class="code-block" id="zoneCode" style="font-size: 0.82rem; padding: 0.75rem 1rem;"></pre>
+          </div>
+          <div class="inspector-pitfall" id="zonePitfall"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 3: TABELLEN FÜR STRUKTURIERTE DATEN
+         ======================================================== -->
+    <section class="sheet-card" id="tabellen">
+      <div class="task-title">
+        <span class="task-number">3</span>
+        <span>Strukturierte Daten: HTML-Tabellen (<span class="code-pill">&lt;table&gt;</span>)</span>
+      </div>
+
+      <p>
+        Eine Liste (<span class="code-pill">&lt;ul&gt;</span>/<span class="code-pill">&lt;ol&gt;</span>) eignet sich für <strong>eindimensionale</strong> Aufzählungen.
+        Sobald Daten in <strong>Zeilen und Spalten</strong> zusammengehören (z. B. Trainingszeiten, Stundenplan, Spielergebnisse oder Hardware-Vergleich), nutzt man eine <strong>HTML-Tabelle</strong>.
+      </p>
+
+      <div class="note-columns">
+        <div class="notebook-column col-blue">
+          <div class="col-title">• Aufbau einer sauberen HTML-Tabelle</div>
+          <pre class="code-block"><span class="tok-b">&lt;</span><span class="tok-t">table</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">thead</span><span class="tok-b">&gt;</span>
+    <span class="tok-b">&lt;</span><span class="tok-t">tr</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">th</span><span class="tok-b">&gt;</span>Tag<span class="tok-b">&lt;/</span><span class="tok-t">th</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">th</span><span class="tok-b">&gt;</span>Uhrzeit<span class="tok-b">&lt;/</span><span class="tok-t">th</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">th</span><span class="tok-b">&gt;</span>Raum<span class="tok-b">&lt;/</span><span class="tok-t">th</span><span class="tok-b">&gt;</span>
+    <span class="tok-b">&lt;/</span><span class="tok-t">tr</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;/</span><span class="tok-t">thead</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;</span><span class="tok-t">tbody</span><span class="tok-b">&gt;</span>
+    <span class="tok-b">&lt;</span><span class="tok-t">tr</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>Dienstag<span class="tok-b">&lt;/</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>14:15 – 15:45<span class="tok-b">&lt;/</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>Info-Raum 204<span class="tok-b">&lt;/</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>
+    <span class="tok-b">&lt;/</span><span class="tok-t">tr</span><span class="tok-b">&gt;</span>
+    <span class="tok-b">&lt;</span><span class="tok-t">tr</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>Donnerstag<span class="tok-b">&lt;/</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>14:15 – 15:45<span class="tok-b">&lt;/</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>
+      <span class="tok-b">&lt;</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>Werkstatt 108<span class="tok-b">&lt;/</span><span class="tok-t">td</span><span class="tok-b">&gt;</span>
+    <span class="tok-b">&lt;/</span><span class="tok-t">tr</span><span class="tok-b">&gt;</span>
+  <span class="tok-b">&lt;/</span><span class="tok-t">tbody</span><span class="tok-b">&gt;</span>
+<span class="tok-b">&lt;/</span><span class="tok-t">table</span><span class="tok-b">&gt;</span></pre>
+        </div>
+
+        <div class="notebook-column col-purple">
+          <div class="col-title">• Bedeutung der Tabellen-Tags</div>
+          <ul class="rule-list" style="margin-top: 0;">
+            <li><span class="code-pill">&lt;table&gt;</span>: Äußere Klammer um die gesamte Tabelle.</li>
+            <li><span class="code-pill">&lt;thead&gt;</span> &amp; <span class="code-pill">&lt;tbody&gt;</span>: Trennen Tabellenkopf und Datenkörper sauber.</li>
+            <li><span class="code-pill">&lt;tr&gt;</span> (<em>Table Row</em>): Bildet genau <strong>eine Zeile</strong>.</li>
+            <li><span class="code-pill">&lt;th&gt;</span> (<em>Table Header</em>): Eine <strong>Spaltenüberschrift</strong> (automatisch fett).</li>
+            <li><span class="code-pill">&lt;td&gt;</span> (<em>Table Data</em>): Eine normale <strong>Datenzelle</strong>.</li>
+          </ul>
+
+          <div class="demo-table-wrap">
+            <table class="demo-html-table">
+              <thead>
+                <tr>
+                  <th>Tag</th>
+                  <th>Uhrzeit</th>
+                  <th>Raum</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Dienstag</td>
+                  <td>14:15 – 15:45</td>
+                  <td>Info-Raum 204</td>
+                </tr>
+                <tr>
+                  <td>Donnerstag</td>
+                  <td>14:15 – 15:45</td>
+                  <td>Werkstatt 108</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size: 0.86rem; color: #475569; margin-top: 0.65rem;">
+            <strong>Wichtige Regel:</strong> Jede Zeile (<span class="code-pill">&lt;tr&gt;</span>) muss dieselbe Anzahl Zellen (<span class="code-pill">&lt;th&gt;</span> / <span class="code-pill">&lt;td&gt;</span>) enthalten – und Tabellen nutzt man nur für Daten, niemals für das allgemeine Seitenlayout!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 4: LIVE-HTML-LABOR MIT CONTAINER-RÖNTGENBLICK
+         ======================================================== -->
+    <section class="sheet-card" id="labor">
+      <div class="task-title">
+        <span class="task-number">4</span>
+        <span>Live-HTML-Labor: Struktur-Röntgenblick &amp; Tabellen-Werkstatt</span>
+      </div>
+
+      <p style="margin-bottom: 0.85rem;">
+        Semantische Container sind ohne CSS normalerweise unsichtbar. Schalte hier den <strong>Container-Röntgenblick</strong> ein, um sofort in der Vorschau zu sehen, wie deine <span class="code-pill">&lt;header&gt;</span>-, <span class="code-pill">&lt;nav&gt;</span>-, <span class="code-pill">&lt;main&gt;</span>-, <span class="code-pill">&lt;section&gt;</span>- und <span class="code-pill">&lt;footer&gt;</span>-Boxen ineinander liegen!
+      </p>
+
+      <div class="auftrag-box">
+        <div class="auftrag-header">
+          <span class="auftrag-badge">Praxisauftrag</span>
+          <span class="auftrag-title">Baue das fertige HTML-Skelett für die CSS-Phase</span>
+        </div>
+        <ol class="step-list">
+          <li><strong>Aufgabe A (Röntgenblick erkunden):</strong> Schalte bei <em>„1. Demo: Vereinsseite“</em> den Röntgenblick ein und aus. Beobachte, welche Bereiche innerhalb von <span class="code-pill">&lt;main&gt;</span> liegen und welche außerhalb.</li>
+          <li><strong>Aufgabe B (Fehler-Detektiv):</strong> Lade <em>„2. Fehler-Code (4 Fehler)“</em> und korrigiere alle 4 Struktur- und Tabellenfehler (doppeltes <span class="code-pill">&lt;main&gt;</span>, Zelle ohne <span class="code-pill">&lt;tr&gt;</span>, fehlende <span class="code-pill">&lt;th&gt;</span>-Kopfzellen, <span class="code-pill">&lt;footer&gt;</span> im falschen Bereich).</li>
+          <li><strong>Aufgabe C (Projekt-Skelett):</strong> Lade <em>„3. Projekt-Skelett“</em> und gestalte eine thematisch vollständige Startseite (z. B. für deinen Verein, ein Spiel oder eine Schul-AG) mit allen 5 semantischen Bereichen und einer sinnvollen Datentabelle (mindestens 3 Spalten und 2 Datenzeilen). Erreiche alle 6 grünen Checks und speichere die Datei als <span class="code-pill">index.html</span>.</li>
+        </ol>
+      </div>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-presets">
+            <button type="button" class="btn-lab active" data-preset="0" onclick="loadPreset(0)">1. Demo: Vereinsseite</button>
+            <button type="button" class="btn-lab" data-preset="1" onclick="loadPreset(1)">2. Fehler-Code (4 Fehler)</button>
+            <button type="button" class="btn-lab" data-preset="2" onclick="loadPreset(2)">3. Projekt-Skelett</button>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-lab btn-xray-toggle on" id="xrayToggleBtn" onclick="toggleContainerXray()">Container-Röntgenblick: AN</button>
+            <button type="button" class="btn-lab" onclick="resetCurrentPreset()">Zurücksetzen</button>
+            <button type="button" class="btn-lab btn-lab-primary" onclick="downloadHtmlFile()">Als index.html speichern</button>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span>Quelltext: index.html</span>
+              <span style="font-weight: 500; color: #64748b;">Echtzeit-Editor</span>
+            </div>
+            <textarea id="htmlEditor" spellcheck="false" aria-label="HTML Quelltext Editor"></textarea>
+          </div>
+
+          <div class="lab-pane">
+            <div class="lab-pane-head">
+              <span>Live-Browser</span>
+              <span style="font-weight: 600; color: #1e3a8a;" id="xrayStateBadge">Röntgenblick aktiv</span>
+            </div>
+            <iframe id="htmlPreview" sandbox="" title="Live Browser Vorschau"></iframe>
+          </div>
+        </div>
+
+        <div class="check-strip" id="structureChecks">
+          <span class="check-pill" id="chk-header-nav">&lt;header&gt; &amp; &lt;nav&gt; vorhanden</span>
+          <span class="check-pill" id="chk-main">Genau ein &lt;main&gt;</span>
+          <span class="check-pill" id="chk-sections">Mind. 2 &lt;section&gt;</span>
+          <span class="check-pill" id="chk-footer">&lt;footer&gt; vorhanden</span>
+          <span class="check-pill" id="chk-table-head">Tabelle mit &lt;tr&gt; &amp; &lt;th&gt;</span>
+          <span class="check-pill" id="chk-table-rows">Mind. 2 Datenzeilen (&lt;td&gt;)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         PHASE 5: VERSTÄNDNIS-CHECK & MERKHEFT-SICHERUNG
+         ======================================================== -->
+    <section class="sheet-card" id="sicherung">
+      <div class="task-title">
+        <span class="task-number">5</span>
+        <span>Verständnis-Check &amp; Merkheft-Sicherung</span>
+      </div>
+
+      <p>
+        Überprüfe die wichtigsten Unterschiede und Regeln mit diesen vier Fachfragen:
+      </p>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">1</span> Was ist der Unterschied zwischen <code>&lt;head&gt;</code> und <code>&lt;header&gt;</code>?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> <span class="code-pill">&lt;head&gt;</span> enthält <strong>unsichtbare Metadaten</strong> für den Browser (UTF-8, Tab-Titel, CSS-Link) und steht <em>vor</em> dem Body. <span class="code-pill">&lt;header&gt;</span> liegt hingegen <strong>sichtbar im <span class="code-pill">&lt;body&gt;</span></strong> ganz oben auf der Webseite (z. B. mit Hauptüberschrift <span class="code-pill">&lt;h1&gt;</span>, Logo oder Untertitel).
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">2</span> Warum sind <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> und <code>&lt;main&gt;</code> besser als vier anonyme <code>&lt;div&gt;</code>-Container?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> Semantische Tags beschreiben die <strong>inhaltliche Rolle</strong> eines Bereichs. Screenreader können so direkt zum Hauptinhalt (<span class="code-pill">&lt;main&gt;</span>) springen, Suchmaschinen erkennen den Kerninhalt besser, und der Quelltext ist für Menschen im Team deutlich lesbarer und einfacher mit CSS zu gestalten.
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">3</span> Warum gehört die erste Zeile einer Datentabelle in <code>&lt;th&gt;</code>-Zellen statt einfach in <code>&lt;td&gt;&lt;strong&gt;...&lt;/strong&gt;&lt;/td&gt;</code>?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> <span class="code-pill">&lt;th&gt;</span> (<em>Table Header</em>) markiert eine Zelle semantisch als <strong>Spalten- oder Zeilenüberschrift</strong>. Browser und Vorleseprogramme ordnen dadurch jede Datenzelle (<span class="code-pill">&lt;td&gt;</span>) eindeutig ihrer Überschrift zu – und CSS kann Kopfzellen getrennt stylen.
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-title"><span class="q-badge">4</span> Darf eine HTML-Seite zweimal das Element <code>&lt;main&gt;</code> enthalten?</div>
+          <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
+        </div>
+        <div class="answer-panel">
+          <strong>Antwort:</strong> Nein! Pro HTML-Dokument darf es genau <strong>ein</strong> <span class="code-pill">&lt;main&gt;</span> geben. Um den Hauptinhalt weiter in mehrere Themenblöcke zu unterteilen, legt man innerhalb von <span class="code-pill">&lt;main&gt;</span> mehrere <span class="code-pill">&lt;section&gt;</span>-Abschnitte an.
+        </div>
+      </div>
+
+      <!-- VERBINDLICHE MERKBOX IM SCHULSTANDARD -->
+      <div class="merke-box">
+        <div class="merke-tag">MERKE</div>
+        <div class="merke-title">Semantische Seitenstruktur &amp; HTML-Tabellen</div>
+        <div class="merke-content">
+          <p style="margin-bottom: 0.6rem;">
+            <strong>1. Semantische Container (Grundriss im <span class="code-pill">&lt;body&gt;</span>):</strong> Statt anonymer <span class="code-pill">&lt;div&gt;</span>-Blöcke gliedern HTML5-Container den Aufbau nach Bedeutung:
+          </p>
+          <ul style="margin: 0 0 0.65rem 1.35rem; line-height: 1.58;">
+            <li><span class="code-pill">&lt;header&gt;</span> (sichtbarer Kopfbereich – nicht verwechseln mit <span class="code-pill">&lt;head&gt;</span>!)</li>
+            <li><span class="code-pill">&lt;nav&gt;</span> (Hauptnavigation, meist mit <span class="code-pill">&lt;ul&gt;</span> und <span class="code-pill">&lt;a&gt;</span>)</li>
+            <li><span class="code-pill">&lt;main&gt;</span> (eindeutiger Hauptinhalt – genau 1× pro Seite), unterteilt in <span class="code-pill">&lt;section&gt;</span>-Blöcke</li>
+            <li><span class="code-pill">&lt;footer&gt;</span> (Fußzeile mit Autor, Datum, Quellen oder Impressum)</li>
+          </ul>
+          <p style="margin-bottom: 0;">
+            <strong>2. HTML-Tabellen (<span class="code-pill">&lt;table&gt;</span>):</strong> Nur für tabellarische Daten (Zeilen &amp; Spalten). Jede Zeile ist ein <span class="code-pill">&lt;tr&gt;</span> (<em>Table Row</em>) mit Kopfzellen <span class="code-pill">&lt;th&gt;</span> (in <span class="code-pill">&lt;thead&gt;</span>) oder Datenzellen <span class="code-pill">&lt;td&gt;</span> (in <span class="code-pill">&lt;tbody&gt;</span>). Alle Zeilen besitzen dieselbe Spaltenanzahl.
+          </p>
+        </div>
+      </div>
+
+      <div class="future-note">
+        <strong>Ausblick auf Modul 4 (Einstieg in CSS):</strong> Dein HTML-Fundament steht! Ab dem nächsten Modul verknüpfen wir eine eigene <span class="code-pill">style.css</span> im <span class="code-pill">&lt;head&gt;</span> und gestalten genau diese Bereiche (<span class="code-pill">header</span>, <span class="code-pill">nav</span>, <span class="code-pill">section</span>, <span class="code-pill">table</span>, <span class="code-pill">footer</span>) mit Farben, Schriften, Rahmen und dem Box-Modell.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* ========================================================================
+       PHASE 2: WIREFRAME-INSPEKTOR
+       ======================================================================== */
+    const zoneData = [
+      {
+        badge: 'Bereich 1 • Sichtbarer Seitenkopf',
+        title: '<header> ... </header>',
+        text: 'Der sichtbare Kopfbereich ganz oben im <body>. Hier stehen typischerweise der Seitentitel (<h1>), ein kurzer Untertitel oder das Logo.',
+        code: `<header>\n  <h1>Robotik-AG am Gymnasium</h1>\n  <p>Tüfteln, bauen und programmieren seit 2022</p>\n</header>`,
+        pitfall: '<strong>Verwechslungsgefahr:</strong> <code>&lt;header&gt;</code> steht sichtbar im <code>&lt;body&gt;</code> – der unsichtbare technische Kopf heißt <code>&lt;head&gt;</code>!'
+      },
+      {
+        badge: 'Bereich 2 • Navigationsleiste',
+        title: '<nav> ... </nav>',
+        text: 'Bündelt die wichtigsten Navigationslinks der Website – fast immer als ungeordnete Liste (<ul>) mit <li> und <a href="...">. Später in CSS machen wir daraus eine waagerechte Menüleiste.',
+        code: `<nav>\n  <ul>\n    <li><a href="index.html">Startseite</a></li>\n    <li><a href="termine.html">Termine</a></li>\n    <li><a href="kontakt.html">Kontakt</a></li>\n  </ul>\n</nav>`,
+        pitfall: '<strong>Merke:</strong> Nicht jeder einzelne Link im Fließtext braucht ein <code>&lt;nav&gt;</code> – es gehört nur um Hauptmenüs.'
+      },
+      {
+        badge: 'Bereich 3 • Eindeutiger Hauptinhalt',
+        title: '<main> ... </main>',
+        text: 'Umschließt den eigentlichen Kerninhalt genau dieser HTML-Seite (alles, was sich von Unterseite zu Unterseite unterscheidet – ohne Kopfmenü und Fußzeile).',
+        code: `<main>\n  <section>...</section>\n  <section>...</section>\n</main>`,
+        pitfall: '<strong>Pflichtregel:</strong> Pro HTML-Dokument darf es genau <strong>ein</strong> <code>&lt;main&gt;</code> geben – niemals zwei!'
+      },
+      {
+        badge: 'Bereich 4 • Themenabschnitt',
+        title: '<section> ... </section>',
+        text: 'Unterteilt den Hauptinhalt (<main>) in thematisch zusammengehörige Abschnitte (z. B. „Über uns“, „Trainingszeiten“, „Erfolge“). Jede <section> beginnt im Idealfall mit einer eigenen <h2>-Überschrift.',
+        code: `<section>\n  <h2>Trainingszeiten</h2>\n  <p>Wir treffen uns zweimal pro Woche:</p>\n  <table>...</table>\n</section>`,
+        pitfall: '<strong>CSS-Vorteil:</strong> Jede <code>&lt;section&gt;</code> lässt sich später mit wenigen CSS-Zeilen als schicke weiße Karte mit Rahmen darstellen.'
+      },
+      {
+        badge: 'Bereich 5 • Fußbereich',
+        title: '<footer> ... </footer>',
+        text: 'Schließt die Webseite ganz unten ab. Hier stehen Autorennamen, Erstellungsdatum, Bildquellen oder ein Hinweis auf das Schulprojekt.',
+        code: `<footer>\n  <p>Erstellt im Kurs Informatik Diff-10 • Stand: 2026</p>\n</footer>`,
+        pitfall: '<strong>Regel:</strong> Auch der <code>&lt;footer&gt;</code> gehört unbedingt <em>innerhalb</em> von <code>&lt;body&gt;...&lt;/body&gt;</code> (als letzter Baustein vor <code>&lt;/body&gt;</code>).'
+      }
+    ];
+
+    function selectZone(idx) {
+      const zones = document.querySelectorAll('#wfCanvas .wf-zone');
+      zones.forEach((btn, i) => {
+        // Buttons 3 und 4 repräsentieren beide <section> (zoneData[3]), Button 5 ist <footer> (zoneData[4])
+        const mapped = i <= 2 ? i : (i <= 4 ? 3 : 4);
+        btn.classList.toggle('active', mapped === idx);
+      });
+
+      const d = zoneData[idx];
+      document.getElementById('zoneBadge').textContent = d.badge;
+      document.getElementById('zoneTitle').textContent = d.title;
+      document.getElementById('zoneText').textContent = d.text;
+      document.getElementById('zoneCode').textContent = d.code;
+      document.getElementById('zonePitfall').innerHTML = d.pitfall;
+    }
+
+    /* ========================================================================
+       PHASE 4: LIVE-HTML-LABOR MIT CONTAINER-RÖNTGENBLICK
+       ======================================================================== */
+    const xrayStyleBlock = `<style>
+      body { font-family: Calibri, Arial, sans-serif; padding: 12px; color: #111827; line-height: 1.45; }
+      header, nav, main, section, footer {
+        position: relative;
+        border: 2px dashed #94a3b8;
+        border-radius: 6px;
+        padding: 22px 12px 10px 12px;
+        margin-bottom: 10px;
+      }
+      header { border-color: #2563eb; background: #eff6ff; }
+      nav { border-color: #7c3aed; background: #f5f3ff; }
+      main { border-color: #059669; background: #ecfdf5; }
+      section { border-color: #0284c7; background: #ffffff; }
+      footer { border-color: #475569; background: #f1f5f9; }
+      header::before, nav::before, main::before, section::before, footer::before {
+        position: absolute; top: 3px; left: 8px;
+        font-family: Consolas, monospace; font-size: 11px; font-weight: bold;
+        padding: 1px 6px; border-radius: 3px; color: #ffffff;
+      }
+      header::before { content: "<header>"; background: #2563eb; }
+      nav::before { content: "<nav>"; background: #7c3aed; }
+      main::before { content: "<main>"; background: #059669; }
+      section::before { content: "<section>"; background: #0284c7; }
+      footer::before { content: "<footer>"; background: #475569; }
+      table { border-collapse: collapse; width: 100%; margin-top: 6px; }
+      th, td { border: 1px solid #64748b; padding: 5px 8px; text-align: left; }
+      th { background: #dbeafe; }
+    </style>`;
+
+    const baseTableStyle = `<style>
+      body { font-family: Calibri, Arial, sans-serif; padding: 12px; color: #111827; }
+      table { border-collapse: collapse; margin-top: 6px; }
+      th, td { border: 1px solid #94a3b8; padding: 5px 8px; text-align: left; }
+      th { background: #f1f5f9; }
+    </style>`;
+
+    const presets = [
+      // Preset 0: Demo Vereinsseite
+`<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Robotik-AG – Startseite</title>
+  </head>
+  <body>
+    <header>
+      <h1>Robotik-AG am Gymnasium</h1>
+      <p>Gemeinsam bauen und programmieren wir kleine Roboter.</p>
+    </header>
+
+    <nav>
+      <ul>
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="projekte.html">Projekte</a></li>
+        <li><a href="kontakt.html">Kontakt</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section>
+        <h2>Über unsere AG</h2>
+        <p>Mitmachen können alle ab Klasse 7 – <strong>Vorkenntnisse sind nicht nötig</strong>.</p>
+      </section>
+
+      <section>
+        <h2>Trainingszeiten</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Wochentag</th>
+              <th>Uhrzeit</th>
+              <th>Raum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Dienstag</td>
+              <td>14:15 – 15:45</td>
+              <td>Info-Raum 204</td>
+            </tr>
+            <tr>
+              <td>Donnerstag</td>
+              <td>14:15 – 15:45</td>
+              <td>Werkstatt 108</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      <p>Erstellt im Kurs Informatik Diff-10 • Schuljahr 2026/27</p>
+    </footer>
+  </body>
+</html>`,
+
+      // Preset 1: Fehler-Detektiv (4 Fehler)
+`<!-- Aufgabe B: Finde und korrigiere alle 4 Struktur- und Tabellenfehler! -->
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Schul-Turnier</title>
+  </head>
+  <body>
+    <header>
+      <h1>Fußball-Schulturnier 2026</h1>
+    </header>
+    <nav>
+      <ul>
+        <li><a href="index.html">Spielplan</a></li>
+      </ul>
+    </nav>
+
+    <!-- Fehler 1: Zweimal <main> statt <section> innerhalb eines <main>! -->
+    <main>
+      <h2>Begrüßung</h2>
+      <p>Alle Teams treffen sich um 08:30 Uhr in der Sporthalle.</p>
+    </main>
+
+    <main>
+      <h2>Spielplan</h2>
+      <table>
+        <thead>
+          <tr>
+            <!-- Fehler 2: Spaltenüberschriften sollten <th> statt <td> sein -->
+            <td>Uhrzeit</td>
+            <td>Begegnung</td>
+            <td>Feld</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>09:00</td>
+            <td>10a vs. 10b</td>
+            <td>Feld 1</td>
+          </tr>
+          <!-- Fehler 3: <tr> ... </tr> um die zweite Datenzeile fehlt! -->
+          <td>09:20</td>
+          <td>10c vs. 10d</td>
+          <td>Feld 2</td>
+        </tbody>
+      </table>
+    </main>
+  </body>
+  <!-- Fehler 4: <footer> steht außerhalb von <body>! -->
+  <footer>
+    <p>Sportfachschaft • Diff-10</p>
+  </footer>
+</html>`,
+
+      // Preset 2: Projekt-Skelett
+`<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Mein Website-Skelett</title>
+  </head>
+  <body>
+    <!-- 1. Sichtbarer Seitenkopf -->
+    <header>
+      <h1>Mein Thema: ...</h1>
+    </header>
+
+    <!-- 2. Navigation -->
+    <nav>
+      <ul>
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="seite2.html">Zweite Seite</a></li>
+      </ul>
+    </nav>
+
+    <!-- 3. Hauptinhalt mit mindestens zwei <section>-Abschnitten -->
+    <main>
+      <section>
+        <h2>Vorstellung</h2>
+        <p>Schreibe hier einen kurzen Einführungstext zu deinem Thema.</p>
+      </section>
+
+      <section>
+        <h2>Daten im Überblick</h2>
+        <!-- Ergänze hier eine saubere <table> mit <thead> (<th>) und <tbody> (mind. 2 Zeilen <tr> mit <td>) -->
+      </section>
+    </main>
+
+    <!-- 4. Fußbereich -->
+    <footer>
+      <p>Autor: ... • Informatik Diff-10</p>
+    </footer>
+  </body>
+</html>`
+    ];
+
+    let currentPresetIdx = 0;
+    let xrayOn = true;
+    const editor = document.getElementById('htmlEditor');
+    const preview = document.getElementById('htmlPreview');
+
+    function updatePreview() {
+      const code = editor.value;
+      const injectedCss = xrayOn ? xrayStyleBlock : baseTableStyle;
+      const rendered = /<\/head>/i.test(code)
+        ? code.replace(/<\/head>/i, injectedCss + '</head>')
+        : injectedCss + code;
+
+      preview.srcdoc = rendered;
+      runStructureChecks(code);
+    }
+
+    function toggleContainerXray() {
+      xrayOn = !xrayOn;
+      const btn = document.getElementById('xrayToggleBtn');
+      btn.classList.toggle('on', xrayOn);
+      btn.textContent = xrayOn ? 'Container-Röntgenblick: AN' : 'Container-Röntgenblick: AUS';
+      document.getElementById('xrayStateBadge').textContent = xrayOn ? 'Röntgenblick aktiv' : 'Normale Browser-Ansicht';
+      updatePreview();
+    }
+
+    function runStructureChecks(code) {
+      const bodyMatch = code.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      const bodyCode = bodyMatch ? bodyMatch[1] : '';
+
+      const hasHeaderNav = /<header\b[^>]*>[\s\S]*?<\/header>/i.test(bodyCode) && /<nav\b[^>]*>[\s\S]*?<\/nav>/i.test(bodyCode);
+      const mainMatches = bodyCode.match(/<main\b[^>]*>[\s\S]*?<\/main>/gi) || [];
+      const sectionMatches = bodyCode.match(/<section\b[^>]*>[\s\S]*?<\/section>/gi) || [];
+      const hasFooter = /<footer\b[^>]*>[\s\S]*?<\/footer>/i.test(bodyCode);
+      const hasTableHead = /<table\b[^>]*>[\s\S]*?<tr\b[^>]*>[\s\S]*?<th\b[^>]*>[\s\S]*?<\/th>[\s\S]*?<\/tr>[\s\S]*?<\/table>/i.test(bodyCode);
+
+      const trBlocks = bodyCode.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
+      const dataRows = trBlocks.filter((row) => /<td\b[^>]*>[\s\S]*?<\/td>/i.test(row));
+
+      setCheck('chk-header-nav', hasHeaderNav);
+      setCheck('chk-main', mainMatches.length === 1);
+      setCheck('chk-sections', sectionMatches.length >= 2);
+      setCheck('chk-footer', hasFooter);
+      setCheck('chk-table-head', hasTableHead);
+      setCheck('chk-table-rows', dataRows.length >= 2);
+    }
+
+    function setCheck(id, ok) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('ok', ok);
+    }
+
+    function loadPreset(idx) {
+      currentPresetIdx = idx;
+      editor.value = presets[idx];
+      document.querySelectorAll('.lab-presets .btn-lab').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+      updatePreview();
+    }
+
+    function resetCurrentPreset() {
+      editor.value = presets[currentPresetIdx];
+      updatePreview();
+    }
+
+    function downloadHtmlFile() {
+      const blob = new Blob([editor.value], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    editor.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 2;
+        updatePreview();
+      }
+    });
+
+    editor.addEventListener('input', updatePreview);
+
+    /* ========================================================================
+       PHASE 5: KLAPP-ANTWORTEN
+       ======================================================================== */
+    function toggleAnswer(btn) {
+      const panel = btn.closest('.question-card').querySelector('.answer-panel');
+      const isOpen = panel.classList.toggle('open');
+      btn.textContent = isOpen ? 'Antwort verbergen' : 'Antwort & Erklärung aufdecken';
+    }
+
+    /* Initialisierung */
+    selectZone(0);
+    loadPreset(0);
+  </script>
+</body>
+</html>
