@@ -453,8 +453,10 @@
       font-size: 1.03rem;
       color: var(--ink-blue);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
+      flex: 1 1 320px;
+      line-height: 1.45;
     }
 
     .q-badge {
@@ -469,6 +471,7 @@
       font-size: 0.85rem;
       font-weight: 800;
       flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .btn-reveal {
@@ -911,7 +914,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">1</span> Warum ist HTML keine Programmiersprache wie Python oder Java?</div>
+          <div class="question-title"><span class="q-badge">1</span><span>Warum ist HTML keine Programmiersprache wie Python oder Java?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -921,7 +924,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">2</span> Ein Schüler schreibt Text in den <code>&lt;head&gt;</code>. Was passiert im Browser?</div>
+          <div class="question-title"><span class="q-badge">2</span><span>Ein Schüler schreibt Text in den <code>&lt;head&gt;</code>. Was passiert im Browser?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -931,7 +934,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">3</span> Warum darf man <code>&lt;h1&gt;</code> nicht einfach nutzen, nur weil ein Satz „schön groß“ aussehen soll?</div>
+          <div class="question-title"><span class="q-badge">3</span><span>Warum darf man <code>&lt;h1&gt;</code> nicht einfach nutzen, nur weil ein Satz „schön groß“ aussehen soll?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -941,7 +944,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">4</span> Finde die zwei Fehler in: <code>&lt;p&gt;Heute ist &lt;em&gt;ein guter&lt;/p&gt; Tag.&lt;/em&gt;</code></div>
+          <div class="question-title"><span class="q-badge">4</span><span>Finde die zwei Fehler in: <code>&lt;p&gt;Heute ist &lt;em&gt;ein guter&lt;/p&gt; Tag.&lt;/em&gt;</code></span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">

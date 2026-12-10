@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Von der Normalform in die Scheitelpunktform (Quadratische Ergänzung) | Mathe 9b</title>
+
+  <!-- Zentrales Schulheft- & Tafelbild-Designsystem gemäss GEMINI.md -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <!-- KaTeX für mathematische Formeln -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script>
+    function triggerKaTeX() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(triggerKaTeX, 30);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', triggerKaTeX);
+    } else {
+      triggerKaTeX();
+    }
+    window.addEventListener('load', triggerKaTeX);
+  </script>
+
+  <style>
+    /* Modulspezifische Erweiterungen im Rahmen des Designstandards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Richtungs-Brücke Hinweg vs. Rückweg */
+    .bridge-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1rem;
+      align-items: center;
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      margin: 1rem 0 1.25rem 0;
+    }
+    @media (max-width: 720px) {
+      .bridge-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+    .bridge-side {
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      text-align: center;
+    }
+    .bridge-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 0.35rem;
+    }
+    .tag-spf { background: #dbeafe; color: #1e40af; }
+    .tag-nf { background: #ede9fe; color: #6d28d9; }
+    .bridge-arrows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    /* Geometrisches Quadrat-Puzzle */
+    .geom-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.35rem;
+      align-items: center;
+      margin-top: 1rem;
+    }
+    @media (max-width: 820px) {
+      .geom-layout { grid-template-columns: 1fr; }
+    }
+    .geom-svg-card {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* Lila Marker wie im Tafelbild */
+    .qe-mark {
+      background: #ede9fe;
+      border: 1px solid #c4b5fd;
+      color: #5b21b6;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .qe-mark-red {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Die 4-Schritte-Leitkarte */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1rem 0 1.4rem 0;
+    }
+    @media (max-width: 820px) {
+      .method-grid { grid-template-columns: 1fr; }
+    }
+    .method-step-card {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .method-step-card.ms-1 { border-color: #bfdbfe; background: #f8fbff; }
+    .method-step-card.ms-2 { border-color: #ddd6fe; background: #faf5ff; }
+    .method-step-card.ms-3 { border-color: #bae6fd; background: #f0f9ff; }
+    .method-step-card.ms-4 { border-color: #a7f3d0; background: #f0fdf4; }
+
+    .method-step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .method-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      color: #ffffff;
+      background: var(--ink-blue);
+    }
+    .ms-2 .method-num { background: #6d28d9; }
+    .ms-3 .method-num { background: #0369a1; }
+    .ms-4 .method-num { background: #047857; }
+
+    .method-title {
+      font-size: 1.03rem;
+      font-weight: 800;
+      color: var(--ink-blue);
+    }
+    .ms-2 .method-title { color: #5b21b6; }
+    .ms-3 .method-title { color: #075985; }
+    .ms-4 .method-title { color: #065f46; }
+
+    .method-formula {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.96rem;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    /* Beispiel-Karten im Unterrichtsvergleich */
+    .example-card {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1.15rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .example-card.ex-blue { border-color: #bfdbfe; background: #f8fbff; }
+    .example-card.ex-purple { border-color: #e9d5ff; background: #fdfaff; }
+    .example-card.ex-teal { border-color: #99f6e4; background: #f0fdfa; }
+
+    .example-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+    .ex-blue .example-badge { background: #dbeafe; color: #1e40af; }
+    .ex-purple .example-badge { background: #ede9fe; color: #6d28d9; }
+    .ex-teal .example-badge { background: #ccfbf1; color: #0f766e; }
+
+    .example-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--ink-blue);
+    }
+
+    .step-chain {
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      border-radius: 6px;
+      padding: 0.85rem 0.95rem;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 9px;
+      align-items: start;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .step-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .step-row:first-child {
+      padding-top: 0;
+    }
+    .step-marker {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .step-marker.m-2 { background: #ede9fe; color: #5b21b6; }
+    .step-marker.m-3 { background: #e0f2fe; color: #0369a1; }
+    .step-marker.m-4 { background: #d1fae5; color: #065f46; }
+    .step-marker.m-0 { background: #f1f5f9; color: #475569; }
+
+    .step-label {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-math {
+      font-size: 0.98rem;
+      color: var(--ink-black);
+      overflow-x: auto;
+    }
+
+    /* Labor-Stile */
+    .slider-shelf-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 820px) {
+      .slider-shelf-3 { grid-template-columns: 1fr; }
+    }
+    .slider-col {
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+    .slider-header-inline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      gap: 8px;
+    }
+    .slider-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+    .slider-badge {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 4px;
+    }
+    .badge-a { background: #dbeafe; color: #1e40af; }
+    .badge-b { background: #ede9fe; color: #6d28d9; }
+    .badge-c { background: #ccfbf1; color: #0f766e; }
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 0.85rem;
+    }
+    @media (max-width: 860px) {
+      .lab-split { grid-template-columns: 1fr; }
+    }
+
+    .algebra-live-box {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+    .algebra-live-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 0.75rem;
+      border-bottom: 1.5px solid #dbeafe;
+      padding-bottom: 0.5rem;
+    }
+    .algebra-live-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ink-blue);
+    }
+    .stepper-controls {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .btn-step {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-step:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+    .btn-step.active {
+      background: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+    }
+
+    .algebra-step {
+      padding: 0.6rem 0.8rem;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 0.55rem;
+      transition: opacity 0.15s ease;
+    }
+    .algebra-step.step-hidden {
+      opacity: 0.22;
+      filter: blur(2px);
+      user-select: none;
+    }
+    .algebra-step.step-highlight {
+      background: #faf5ff;
+      border-color: #c4b5fd;
+    }
+    .algebra-step.final-spf {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      margin-bottom: 0;
+    }
+    .algebra-step-tag {
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .algebra-step.step-highlight .algebra-step-tag { color: #5b21b6; }
+    .algebra-step.final-spf .algebra-step-tag { color: #065f46; }
+    .algebra-step-expr {
+      font-size: 1rem;
+      color: var(--ink-black);
+      overflow-x: auto;
+    }
+
+    .lab-coordinate-box {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 0.9rem;
+    }
+
+    /* Stolperfallen-Karten */
+    .trap-card {
+      background: #ffffff;
+      border: 1.5px solid #fecaca;
+      border-radius: 8px;
+      padding: 1.05rem 1.15rem;
+    }
+    .trap-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 2px 9px;
+      border-radius: 4px;
+      margin-bottom: 0.45rem;
+    }
+    .trap-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink-black);
+      margin-bottom: 0.45rem;
+    }
+    .trap-compare {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
+    }
+    .trap-wrong {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 5px;
+      padding: 0.45rem 0.65rem;
+      color: #7f1d1d;
+    }
+    .trap-right {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 5px;
+      padding: 0.45rem 0.65rem;
+      color: #14532d;
+    }
+
+    /* Interaktive Klapp-Boxen für Aufgaben */
+    .task-interactive-card {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1.25rem 1.2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .task-interactive-card:hover {
+      border-color: #94a3b8;
+    }
+    .task-card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.03rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .task-card-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .task-card-pill.pill-ha {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .task-card-pill.pill-falle {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .task-question {
+      font-size: 0.96rem;
+      color: var(--ink-black);
+      line-height: 1.55;
+      margin-bottom: 1rem;
+    }
+    .reveal-box {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--paper-border);
+    }
+    .btn-reveal {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      color: var(--ink-blue);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .btn-reveal:hover {
+      background: #eff6ff;
+      border-color: var(--model-blue);
+    }
+    .btn-reveal.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+    .revealed-content {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      background: #f8fbff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--ink-black);
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================
+       TOP NAVIGATION (PRESENTER-BAR IM SCHULTAFEL-LOOK)
+       ======================================================== -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht 9b</a>
+      <div class="presenter-title">
+        <span>Mathe 9b • Kapitel II: Quadratische Funktionen</span>
+        <span class="presenter-tag">Unterricht 08.12.2026: NF → SPF</span>
+      </div>
+    </div>
+    <div class="presenter-actions">
+      <a href="parabeln.html" class="presenter-tab-btn">1. Einstieg ($x^2$)</a>
+      <a href="parabeln-verschiebung-y.html" class="presenter-tab-btn">2. Verschiebung y-Achse ($x^2+e$)</a>
+      <a href="parabeln-streckung-stauchung.html" class="presenter-tab-btn">3. Streckung ($ax^2$)</a>
+      <a href="parabeln-scheitelpunktform.html" class="presenter-tab-btn">4. Scheitelpunktform ($a(x-d)^2+e$)</a>
+      <a href="parabeln-normalform.html" class="presenter-tab-btn">5. Normalform ($ax^2+bx+c$)</a>
+      <a href="parabeln-quadratische-ergaenzung.html" class="presenter-tab-btn active">6. Quadratische Ergänzung (NF → SPF)</a>
+      <a href="handout-wurzeln-parabeln.html" class="presenter-tab-btn" style="background: rgba(254, 243, 199, 0.15); border-color: #f59e0b; color: #fef08a;">Handout &amp; Training</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ======================================================
+         DECKBLATT-KOPFZEILE
+         ====================================================== -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Klasse 9b · Mathematik</span>
+        <span>Kapitel II: Quadratische Funktionen</span>
+        <span>Unterrichtsstunde vom 08.12.2026</span>
+      </div>
+      <h1>Von der Normalform in die Scheitelpunktform</h1>
+      <p class="sheet-intro">
+        In der letzten Einheit hast du gelernt, wie man die <strong>Scheitelpunktform (SPF)</strong> ausmultipliziert, um zur <strong>Normalform (NF)</strong> zu gelangen. Heute gehen wir den <span class="highlighter">umgekehrten Weg</span>: Mit der <strong>quadratischen Ergänzung</strong> verwandeln wir eine Gleichung $f(x) = ax^2 + bx + c$ zurück in die Scheitelpunktform $f(x) = a(x - d)^2 + e$ – damit wir den Scheitelpunkt $S(d \mid e)$ wieder direkt ablesen können.
+      </p>
+    </header>
+
+    <!-- ======================================================
+         1. DER RÜCKWEG & WARUM „QUADRATISCH ERGÄNZEN“?
+         ====================================================== -->
+    <article class="sheet-card" id="sec-grundidee">
+      <h2 class="task-title">
+        <span class="task-number">1</span>
+        Die Grundidee: Den Film rückwärts abspielen
+      </h2>
+
+      <p style="margin-bottom: 1rem;">
+        Aus der Normalform $f(x) = -4x^2 - 40x - 110$ kann man zwar sofort den $y$-Achsenabschnitt $P_y(0 \mid -110)$ ablesen, aber <strong>nicht</strong> den Scheitelpunkt $S$. Dafür brauchen wir wieder die Scheitelpunktform:
+      </p>
+
+      <div class="bridge-box">
+        <div class="bridge-side">
+          <span class="bridge-tag tag-spf">Scheitelpunktform (SPF)</span>
+          <div style="font-size: 1.08rem; font-weight: 700; margin: 0.25rem 0;">$f(x) = a \cdot (x - d)^2 + e$</div>
+          <div style="font-size: 0.86rem; color: var(--ink-muted);">Stärke: Scheitelpunkt $S(d \mid e)$ direkt ablesbar</div>
+        </div>
+
+        <div class="bridge-arrows">
+          <div>Hinweg (bisher): Binom + Ausmultiplizieren $\longrightarrow$</div>
+          <div style="color: #6d28d9; background: #ede9fe; padding: 3px 10px; border-radius: 4px;">$\longleftarrow$ Rückweg (heute): Quadratische Ergänzung</div>
+        </div>
+
+        <div class="bridge-side">
+          <span class="bridge-tag tag-nf">Normalform (NF)</span>
+          <div style="font-size: 1.08rem; font-weight: 700; margin: 0.25rem 0;">$f(x) = ax^2 + bx + c$</div>
+          <div style="font-size: 0.86rem; color: var(--ink-muted);">Stärke: $y$-Achsenabschnitt $P_y(0 \mid c)$ direkt ablesbar</div>
+        </div>
+      </div>
+
+      <div class="geom-layout">
+        <div>
+          <h3 style="font-size: 1.05rem; color: var(--ink-blue); margin-bottom: 0.5rem;">Warum heißt das Verfahren „quadratische Ergänzung“?</h3>
+          <p style="font-size: 0.96rem; margin-bottom: 0.7rem;">
+            Stell dir den Term $x^2 + 6x$ als Flächeninhalt aus Puzzleteilen vor:
+          </p>
+          <ul class="rule-list">
+            <li>Ein großes Quadrat mit Seitenlänge $x$ hat die Fläche <strong>$x^2$</strong>.</li>
+            <li>Die $6x$ teilen wir in <strong>zwei gleich breite Rechtecke</strong> auf: jeweils $3 \cdot x$ (also $3$ breit und $x$ lang).</li>
+            <li>Legen wir die beiden Rechtecke rechts und unten an das $x^2$-Quadrat, entsteht fast ein neues großes Quadrat mit Seitenlänge $(x + 3)$ – nur <strong>unten rechts in der Ecke fehlt ein kleines Quadrat</strong> der Größe $3 \cdot 3 = \mathbf{9}$!</li>
+            <li><strong>Der Null-Trick:</strong> Um die Gleichung nicht zu verfälschen, fügen wir das fehlende Quadrat $+9$ ein und ziehen es direkt dahinter wieder ab: <span class="qe-mark">$+9$</span> $-9 = 0$.</li>
+          </ul>
+        </div>
+
+        <div class="geom-svg-card">
+          <svg viewBox="0 0 360 290" width="100%" style="max-width: 340px; height: auto;">
+            <!-- Überschrift -->
+            <text x="180" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">Geometrisches Modell für x² + 6x</text>
+
+            <!-- Maßpfeile oben -->
+            <line x1="65" y1="44" x2="185" y2="44" stroke="#475569" stroke-width="1.5" />
+            <line x1="65" y1="39" x2="65" y2="49" stroke="#475569" stroke-width="1.5" />
+            <line x1="185" y1="39" x2="185" y2="49" stroke="#475569" stroke-width="1.5" />
+            <text x="125" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">x</text>
+
+            <line x1="189" y1="44" x2="269" y2="44" stroke="#6d28d9" stroke-width="1.5" />
+            <line x1="189" y1="39" x2="189" y2="49" stroke="#6d28d9" stroke-width="1.5" />
+            <line x1="269" y1="39" x2="269" y2="49" stroke="#6d28d9" stroke-width="1.5" />
+            <text x="229" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#6d28d9">3</text>
+
+            <!-- Maßpfeile links -->
+            <line x1="48" y1="56" x2="48" y2="176" stroke="#475569" stroke-width="1.5" />
+            <line x1="43" y1="56" x2="53" y2="56" stroke="#475569" stroke-width="1.5" />
+            <line x1="43" y1="176" x2="53" y2="176" stroke="#475569" stroke-width="1.5" />
+            <text x="36" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">x</text>
+
+            <line x1="48" y1="180" x2="48" y2="260" stroke="#6d28d9" stroke-width="1.5" />
+            <line x1="43" y1="180" x2="53" y2="180" stroke="#6d28d9" stroke-width="1.5" />
+            <line x1="43" y1="260" x2="53" y2="260" stroke="#6d28d9" stroke-width="1.5" />
+            <text x="36" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#6d28d9">3</text>
+
+            <!-- Großes x^2 Quadrat -->
+            <rect x="65" y="56" width="120" height="120" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2" />
+            <text x="125" y="122" text-anchor="middle" font-size="18" font-weight="800" fill="#1e3a8a">x²</text>
+
+            <!-- Rechtes Rechteck 3x -->
+            <rect x="189" y="56" width="80" height="120" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
+            <text x="229" y="121" text-anchor="middle" font-size="15" font-weight="700" fill="#0369a1">3x</text>
+
+            <!-- Unteres Rechteck 3x -->
+            <rect x="65" y="180" width="120" height="80" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" />
+            <text x="125" y="225" text-anchor="middle" font-size="15" font-weight="700" fill="#0369a1">3x</text>
+
+            <!-- Ergänztes kleines Quadrat 3^2 = 9 -->
+            <rect x="189" y="180" width="80" height="80" fill="#ede9fe" stroke="#6d28d9" stroke-width="2" stroke-dasharray="5,4" />
+            <text x="229" y="216" text-anchor="middle" font-size="15" font-weight="800" fill="#5b21b6">+ 3²</text>
+            <text x="229" y="236" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">(= +9)</text>
+
+            <!-- Beschriftung unten -->
+            <text x="180" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">Gesamtquadrat: (x + 3)² = x² + 6x + 9</text>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================
+         2. DIE KLARE 4-SCHRITTE-METHODE
+         ====================================================== -->
+    <article class="sheet-card" id="sec-schritte">
+      <h2 class="task-title">
+        <span class="task-number">2</span>
+        Das 4-Schritte-Rezept (funktioniert immer!)
+      </h2>
+
+      <p style="margin-bottom: 1rem;">
+        Damit sich die Buchstaben $a$ und $b$ aus der binomischen Formel $(a+b)^2$ nicht mit dem $a$ und $b$ der Normalform $ax^2 + bx + c$ beißen, nutzen wir einen festen <strong>4-Schritte-Plan</strong>. Trenne konsequent die binomische Rückwärts-Klammer (Schritt 3) vom Ausmultiplizieren (Schritt 4):
+      </p>
+
+      <div class="method-grid">
+        <!-- Schritt 1 -->
+        <div class="method-step-card ms-1">
+          <div class="method-step-head">
+            <span class="method-num">1</span>
+            <span class="method-title">Schritt 1: Vorfaktor $a$ vorne ausklammern</span>
+          </div>
+          <p style="font-size: 0.93rem;">
+            Klammere $a$ <strong>nur aus den beiden $x$-Gliedern</strong> ($ax^2 + bx$) aus, damit innen reines $x^2$ steht. <strong>Die Zahl $+c$ ganz hinten bleibt draußen!</strong><br>
+            <em>Spezialfall $a = 1$:</em> Es gibt nichts auszuklammern – setze dir gedanklich eine Klammer um $(x^2 + bx)$ und starte bei Schritt 2.
+          </p>
+          <div class="method-formula">
+            $ax^2 + bx + c = a \cdot \left(x^2 + p x\right) + c \quad \left(\text{mit } p = \frac{b}{a}\right)$
+          </div>
+        </div>
+
+        <!-- Schritt 2 -->
+        <div class="method-step-card ms-2">
+          <div class="method-step-head">
+            <span class="method-num">2</span>
+            <span class="method-title">Schritt 2: Quadratisch ergänzen („Hälfte quadrieren“)</span>
+          </div>
+          <p style="font-size: 0.93rem;">
+            Schau auf die Zahl $p$ vor dem $x$ in der Klammer: <strong>Halbiere</strong> sie und <strong>quadriere</strong> diese Hälfte: $\left(\frac{p}{2}\right)^2$.<br>
+            Schreibe diese Zahl in die Klammer einmal mit <strong>Plus</strong> (für das Binom) und direkt danach mit <strong>Minus</strong> (Null-Trick).
+          </p>
+          <div class="method-formula">
+            $= a \cdot \big(x^2 + p x$ <span class="qe-mark">$+ \left(\frac{p}{2}\right)^2$</span> $- \left(\frac{p}{2}\right)^2\big) + c$
+          </div>
+        </div>
+
+        <!-- Schritt 3 -->
+        <div class="method-step-card ms-3">
+          <div class="method-step-head">
+            <span class="method-num">3</span>
+            <span class="method-title">Schritt 3: Binomische Formel rückwärts (Klammer packen)</span>
+          </div>
+          <p style="font-size: 0.93rem;">
+            Die <strong>ersten drei Teile</strong> in der Klammer bilden jetzt ein fertiges Binom: $\left(x + \frac{p}{2}\right)^2$ (Vorzeichen kommt von $+px$ oder $-px$).<br>
+            Der abgezogene Rest $-\left(\frac{p}{2}\right)^2$ bleibt dabei <strong>noch innerhalb</strong> der großen Klammer!
+          </p>
+          <div class="method-formula">
+            $= a \cdot \Big(\underbrace{\left(x + \tfrac{p}{2}\right)^2}_{\text{aus den 1. drei Termen}} - \left(\tfrac{p}{2}\right)^2\Big) + c$
+          </div>
+        </div>
+
+        <!-- Schritt 4 -->
+        <div class="method-step-card ms-4">
+          <div class="method-step-head">
+            <span class="method-num">4</span>
+            <span class="method-title">Schritt 4: Äußere Klammer auflösen &amp; zusammenfassen</span>
+          </div>
+          <p style="font-size: 0.93rem;">
+            Multipliziere $a$ wieder in die große Klammer hinein: einmal vor die binomische Klammer und einmal <strong>mal den abgezogenen Rest</strong>! Danach fasst du die zwei Zahlen hinten zu $+e$ zusammen.<br>
+            <em>(Bei $a = 1$ entfällt das Ausmultiplizieren – du rechnest nur die Zahlen hinten zusammen.)</em>
+          </p>
+          <div class="method-formula">
+            $= a \cdot \left(x + \tfrac{p}{2}\right)^2 \underbrace{- a \cdot \left(\tfrac{p}{2}\right)^2 + c}_{\text{zusammenfassen zu } e} = a(x - d)^2 + e$
+          </div>
+        </div>
+      </div>
+
+      <!-- DIE DREI UNTERRICHTSBEISPIELE -->
+      <h3 style="font-size: 1.12rem; color: var(--ink-blue); margin: 1.35rem 0 0.35rem 0;">
+        Die 3 Beispiele aus dem Unterricht – sauber nach den 4 Schritten
+      </h3>
+      <p style="font-size: 0.95rem; color: var(--ink-muted); margin-bottom: 0.9rem;">
+        Vergleiche alle drei Fälle aus deiner Mitschrift: zuerst $a = 1$ (ohne Vorfaktor), dann $a = 2$ (positiver Faktor) und schließlich $a = -4$ (negativer Faktor mit Vorzeichenwechsel).
+      </p>
+
+      <div class="grid-3">
+        <!-- Unterrichtsbeispiel 1: g(x) -->
+        <div class="example-card ex-blue">
+          <div>
+            <span class="example-badge">Beispiel 1 · Fall $a = 1$</span>
+            <div class="example-title">$g(x) = x^2 + 14x + 102$</div>
+          </div>
+          <div class="step-chain">
+            <div class="step-row">
+              <div class="step-marker">1</div>
+              <div>
+                <div class="step-label">Ausklammern (hier $a = 1$, nichts zu tun)</div>
+                <div class="step-math">$g(x) = (x^2 + 14x) + 102$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-2">2</div>
+              <div>
+                <div class="step-label">Ergänzen: Hälfte von $14$ ist $7$, also $+7^2 - 7^2 = +49 - 49$</div>
+                <div class="step-math">$= (x^2 + 14x$ <span class="qe-mark">$+ 49$</span> $- 49) + 102$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-3">3</div>
+              <div>
+                <div class="step-label">1. Binomische Formel rückwärts</div>
+                <div class="step-math">$= (x + 7)^2 - 49 + 102$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-4">4</div>
+              <div>
+                <div class="step-label">Zahlen hinten zusammenfassen &amp; $S$ ablesen</div>
+                <div class="step-math">$= \mathbf{(x + 7)^2 + 53} \implies S(-7 \mid 53)$</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unterrichtsbeispiel 2: l(x) -->
+        <div class="example-card ex-purple">
+          <div>
+            <span class="example-badge">Beispiel 2 · Fall $a = 2$</span>
+            <div class="example-title">$l(x) = 2x^2 - 12x + 27$</div>
+          </div>
+          <div class="step-chain">
+            <div class="step-row">
+              <div class="step-marker">1</div>
+              <div>
+                <div class="step-label">$2$ nur aus $2x^2 - 12x$ ausklammern ($+27$ bleibt draußen)</div>
+                <div class="step-math">$l(x) = 2 \cdot (x^2 - 6x) + 27$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-2">2</div>
+              <div>
+                <div class="step-label">Ergänzen: Hälfte von $-6$ ist $-3$, also $(-3)^2 = 9$</div>
+                <div class="step-math">$= 2 \cdot (x^2 - 6x$ <span class="qe-mark">$+ 9$</span> $- 9) + 27$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-3">3</div>
+              <div>
+                <div class="step-label">2. Binomische Formel rückwärts (große Klammer behalten!)</div>
+                <div class="step-math">$= 2 \cdot \big((x - 3)^2 - 9\big) + 27$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-4">4</div>
+              <div>
+                <div class="step-label">$2 \cdot (-9) = -18$ ausmultiplizieren &amp; zusammenfassen</div>
+                <div class="step-math">$= 2(x - 3)^2 - 18 + 27 = \mathbf{2(x - 3)^2 + 9}$<br><span style="font-size:0.86rem; color:#065f46;">Scheitelpunkt: $S(3 \mid 9)$</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unterrichtsbeispiel 3: h(x) -->
+        <div class="example-card ex-teal">
+          <div>
+            <span class="example-badge">Beispiel 3 · Fall $a = -4$ (Hin &amp; Zurück)</span>
+            <div class="example-title">$h(x) = -4x^2 - 40x - 110$</div>
+          </div>
+          <div class="step-chain">
+            <div class="step-row">
+              <div class="step-marker">1</div>
+              <div>
+                <div class="step-label">$-4$ ausklammern! Achtung: $-40 : (-4) = +10$</div>
+                <div class="step-math">$h(x) = -4 \cdot (x^2 + 10x) - 110$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-2">2</div>
+              <div>
+                <div class="step-label">Ergänzen: Hälfte von $10$ ist $5$, also $+5^2 - 5^2 = +25 - 25$</div>
+                <div class="step-math">$= -4 \cdot (x^2 + 10x$ <span class="qe-mark">$+ 25$</span> $- 25) - 110$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-3">3</div>
+              <div>
+                <div class="step-label">1. Binomische Formel rückwärts</div>
+                <div class="step-math">$= -4 \cdot \big((x + 5)^2 - 25\big) - 110$</div>
+              </div>
+            </div>
+            <div class="step-row">
+              <div class="step-marker m-4">4</div>
+              <div>
+                <div class="step-label">$-4 \cdot (-25) = +100$ ausmultiplizieren &amp; zusammenfassen</div>
+                <div class="step-math">$= -4(x + 5)^2 + 100 - 110 = \mathbf{-4(x + 5)^2 - 10}$<br><span style="font-size:0.86rem; color:#0f766e;">Probe passt zur SPF! $S(-5 \mid -10)$</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================
+         3. INTERAKTIVES SCHRITT-FÜR-SCHRITT-LABOR (NF -> SPF)
+         ====================================================== -->
+    <article class="sheet-card" id="sec-labor">
+      <h2 class="task-title">
+        <span class="task-number">3</span>
+        Interaktives Trainings-Labor: Normalform $\longrightarrow$ SPF Schritt für Schritt
+      </h2>
+
+      <p style="margin-bottom: 1rem;">
+        Wähle eines der Unterrichtsbeispiele oder verstelle $a$, $b$ und $c$ über die Regler. Mit den Schritt-Buttons rechts über der Rechnung kannst du die 4 Schritte <strong>einzeln nacheinander aufdecken</strong> und dich selbst testen, bevor das Ergebnis erscheint!
+      </p>
+
+      <div class="lab-box">
+        <!-- 3 Schieberegler für NF -->
+        <div class="slider-shelf-3">
+          <div class="slider-col">
+            <div class="slider-header-inline">
+              <span class="slider-title">1. Öffnung / Faktor ($a$):</span>
+              <span class="slider-badge badge-a" id="lblA">a = 2</span>
+            </div>
+            <input type="range" class="range-input" id="sliderA" min="-4" max="4" step="0.5" value="2" oninput="onSliderChange()">
+            <div style="font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between;">
+              <span>-4</span>
+              <span>0,5 / 1</span>
+              <span>+4</span>
+            </div>
+          </div>
+
+          <div class="slider-col">
+            <div class="slider-header-inline">
+              <span class="slider-title">2. Lineares Glied ($b$):</span>
+              <span class="slider-badge badge-b" id="lblB">b = -12</span>
+            </div>
+            <input type="range" class="range-input" id="sliderB" min="-40" max="40" step="1" value="-12" oninput="onSliderChange()">
+            <div style="font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between;">
+              <span>-40</span>
+              <span>0</span>
+              <span>+40</span>
+            </div>
+          </div>
+
+          <div class="slider-col">
+            <div class="slider-header-inline">
+              <span class="slider-title">3. Absolutes Glied ($c$):</span>
+              <span class="slider-badge badge-c" id="lblC">c = 27</span>
+            </div>
+            <input type="range" class="range-input" id="sliderC" min="-115" max="110" step="1" value="27" oninput="onSliderChange()">
+            <div style="font-size: 0.78rem; color: #64748b; display: flex; justify-content: space-between;">
+              <span>-115</span>
+              <span>0</span>
+              <span>+110</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="button-selector-row" style="margin-bottom: 0.85rem;">
+          <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); align-self: center; margin-right: 4px;">Beispiele:</span>
+          <button class="btn-day" onclick="setPreset(1, 14, 102, this)">Unterricht 1: $x^2 + 14x + 102$</button>
+          <button class="btn-day active" onclick="setPreset(2, -12, 27, this)">Unterricht 2: $2x^2 - 12x + 27$</button>
+          <button class="btn-day" onclick="setPreset(-4, -40, -110, this)">Unterricht 3: $-4x^2 - 40x - 110$</button>
+          <button class="btn-day" onclick="setPreset(1, 6, 5, this)">Anschaulich: $x^2 + 6x + 5$</button>
+          <button class="btn-day" onclick="setPreset(-0.5, 4, -2, this)">Komma/Minus: $-0{,}5x^2 + 4x - 2$</button>
+        </div>
+
+        <div class="lab-split">
+          <!-- Links: 4-Schritte-Rechnung -->
+          <div class="algebra-live-box">
+            <div class="algebra-live-head">
+              <div class="algebra-live-title">4-Schritte-Rechnung</div>
+              <div class="stepper-controls">
+                <button class="btn-step" id="btnStep1" onclick="setVisibleSteps(1)">Bis 1</button>
+                <button class="btn-step" id="btnStep2" onclick="setVisibleSteps(2)">Bis 2</button>
+                <button class="btn-step" id="btnStep3" onclick="setVisibleSteps(3)">Bis 3</button>
+                <button class="btn-step active" id="btnStep4" onclick="setVisibleSteps(4)">Alle 4</button>
+              </div>
+            </div>
+
+            <div class="algebra-step" id="boxStep0">
+              <div class="algebra-step-tag">Ausgangsform (Normalform)</div>
+              <div class="algebra-step-expr" id="exprStep0"></div>
+            </div>
+
+            <div class="algebra-step" id="boxStep1">
+              <div class="algebra-step-tag" id="tagStep1">Schritt 1 · Vorfaktor $a$ vorne ausklammern</div>
+              <div class="algebra-step-expr" id="exprStep1"></div>
+            </div>
+
+            <div class="algebra-step step-highlight" id="boxStep2">
+              <div class="algebra-step-tag" id="tagStep2">Schritt 2 · Quadratisch ergänzen (Hälfte quadrieren)</div>
+              <div class="algebra-step-expr" id="exprStep2"></div>
+            </div>
+
+            <div class="algebra-step" id="boxStep3">
+              <div class="algebra-step-tag" id="tagStep3">Schritt 3 · Binomische Formel rückwärts</div>
+              <div class="algebra-step-expr" id="exprStep3"></div>
+            </div>
+
+            <div class="algebra-step final-spf" id="boxStep4">
+              <div class="algebra-step-tag" id="tagStep4">Schritt 4 · Klammer auflösen, zusammenfassen &amp; Scheitelpunkt</div>
+              <div class="algebra-step-expr" id="exprStep4"></div>
+            </div>
+          </div>
+
+          <!-- Rechts: Koordinatensystem & Parameter-KPIs -->
+          <div class="lab-coordinate-box">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.75rem;">
+              <div class="kpi-card" style="padding: 0.55rem 0.7rem;">
+                <div class="kpi-label">Gefundener Scheitelpunkt</div>
+                <div class="kpi-value" id="kpiSp" style="font-size: 1.05rem;">$S(3 \mid 9)$</div>
+              </div>
+              <div class="kpi-card" style="padding: 0.55rem 0.7rem;">
+                <div class="kpi-label">$y$-Achsenabschnitt (aus NF)</div>
+                <div class="kpi-value" id="kpiPy" style="font-size: 1.05rem; color: #6d28d9;">$P_y(0 \mid 27)$</div>
+              </div>
+            </div>
+
+            <svg id="labSvg" viewBox="0 0 540 360" width="100%" style="height: auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px;">
+              <!-- Gitter -->
+              <g id="labGrid" stroke="#e2e8f0" stroke-width="1"></g>
+              <!-- Achsen -->
+              <line x1="20" y1="210" x2="520" y2="210" stroke="#334155" stroke-width="1.8" />
+              <line x1="270" y1="15" x2="270" y2="345" stroke="#334155" stroke-width="1.8" />
+              <polygon points="520,210 512,206 512,214" fill="#334155" />
+              <polygon points="270,15 266,23 274,23" fill="#334155" />
+              <text x="515" y="200" font-size="11" font-weight="700" fill="#334155" text-anchor="end">x</text>
+              <text x="280" y="25" font-size="11" font-weight="700" fill="#334155">y</text>
+
+              <!-- Ticks -->
+              <g id="labTicks" font-size="9.5" fill="#64748b"></g>
+              <!-- Parabel -->
+              <path id="labParabola" fill="none" stroke="#1e3a8a" stroke-width="2.8" />
+              <!-- Punkte -->
+              <g id="labPyGroup"></g>
+              <g id="labSpGroup"></g>
+            </svg>
+
+            <div id="labNote" style="margin-top: 0.65rem; font-size: 0.88rem; color: var(--ink-muted); background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.55rem 0.75rem;"></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================
+         4. STOLPERFALLLEN & MERKSATZ
+         ====================================================== -->
+    <article class="sheet-card" id="sec-merke">
+      <h2 class="task-title">
+        <span class="task-number">4</span>
+        Die 3 häufigsten Stolperfallen &amp; Merke-Kasten
+      </h2>
+
+      <div class="grid-3">
+        <!-- Falle 1 -->
+        <div class="trap-card">
+          <span class="trap-badge">Stolperfalle 1</span>
+          <div class="trap-title">Minuszeichen beim Ausklammern übersehen</div>
+          <p style="font-size: 0.9rem; color: var(--ink-muted);">
+            Wenn $a$ negativ ist, dreht sich beim Ausklammern auch das Vorzeichen vor $x$ um!
+          </p>
+          <div class="trap-compare">
+            <div class="trap-wrong"><strong>Falsch:</strong> $-4x^2 - 40x = -4(x^2 - 10x)$</div>
+            <div class="trap-right"><strong>Richtig:</strong> $-4x^2 - 40x = -4(x^2 \mathbf{+ 10x})$<br><em>Probe:</em> $-4 \cdot (+10x) = -40x$.</div>
+          </div>
+        </div>
+
+        <!-- Falle 2 -->
+        <div class="trap-card">
+          <span class="trap-badge">Stolperfalle 2</span>
+          <div class="trap-title">In Schritt 4 das Ausmultiplizieren mit $a$ vergessen</div>
+          <p style="font-size: 0.9rem; color: var(--ink-muted);">
+            Die abgezogene Zahl steht <strong>in</strong> der großen Klammer und muss mit $a$ malgenommen werden!
+          </p>
+          <div class="trap-compare">
+            <div class="trap-wrong"><strong>Falsch:</strong> $2((x-3)^2 - 9) + 27 = 2(x-3)^2 - 9 + 27$</div>
+            <div class="trap-right"><strong>Richtig:</strong> $2((x-3)^2 - 9) + 27 = 2(x-3)^2 \mathbf{- 18} + 27$</div>
+          </div>
+        </div>
+
+        <!-- Falle 3 -->
+        <div class="trap-card">
+          <span class="trap-badge">Stolperfalle 3</span>
+          <div class="trap-title">Vorzeichen bei $S(d \mid e)$ verwechselt</div>
+          <p style="font-size: 0.9rem; color: var(--ink-muted);">
+            In der SPF steht $(x - d)^2$ mit einem Minuszeichen – daher hat $d$ im Scheitelpunkt das umgekehrte Vorzeichen!
+          </p>
+          <div class="trap-compare">
+            <div class="trap-wrong"><strong>Falsch:</strong> $(x + 7)^2 + 53 \implies S(7 \mid 53)$</div>
+            <div class="trap-right"><strong>Richtig:</strong> $(x + 7)^2 + 53 \implies S(\mathbf{-7} \mid 53)$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DER ROTE MERKSATZ-KASTEN (GEMÄSS GEMINI.MD) -->
+      <div class="merke-box">
+        <div class="merke-tag">Merke • Kapitel II</div>
+        <div class="merke-title">Normalform $\longrightarrow$ Scheitelpunktform (Quadratische Ergänzung)</div>
+        <div class="merke-content">
+          <p style="margin-bottom: 0.6rem;">
+            Um $f(x) = ax^2 + bx + c$ in die Scheitelpunktform $f(x) = a(x - d)^2 + e$ umzuwandeln, gehst du immer nach diesen vier Schritten vor:
+          </p>
+          <ol style="margin-left: 1.25rem; line-height: 1.75; margin-bottom: 0.75rem;">
+            <li><strong>Vorfaktor $a$ vorne ausklammern</strong> (nur aus $ax^2 + bx$; die Zahl $+c$ bleibt draußen stehen).</li>
+            <li><strong>Quadratisch ergänzen:</strong> Zahl vor $x$ halbieren, quadrieren, mit <strong>Plus und sofort wieder Minus</strong> in der Klammer ergänzen.</li>
+            <li><strong>Binomische Formel rückwärts:</strong> Erste drei Glieder zur kleinen Klammer $(x \pm \text{Hälfte})^2$ packen; der Rest bleibt in der großen Klammer.</li>
+            <li><strong>Äußere Klammer auflösen &amp; zusammenfassen:</strong> $a$ vor das Binom setzen, $a$ mit dem abgezogenen Rest multiplizieren und hinten zusammenrechnen.</li>
+          </ol>
+          <div class="merke-formula-box" style="margin-bottom: 0; overflow-x: auto;">
+            $$2x^2 - 12x + 27 \;\xrightarrow{\text{1.}}\; 2(x^2 - 6x) + 27 \;\xrightarrow{\text{2.}}\; 2(x^2 - 6x + 9 - 9) + 27 \;\xrightarrow{\text{3.}}\; 2\big((x - 3)^2 - 9\big) + 27 \;\xrightarrow{\text{4.}}\; 2(x - 3)^2 + 9$$
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ======================================================
+         5. HAUSAUFGABEN & GEZIELTES TRAINING
+         ====================================================== -->
+    <article class="sheet-card" id="sec-uebungen">
+      <h2 class="task-title">
+        <span class="task-number">5</span>
+        Hausaufgabe aus dem Unterricht &amp; Trainingsaufgaben
+      </h2>
+
+      <p style="margin-bottom: 1.15rem;">
+        Aufgabe 1 und 2 sind die <strong>Hausaufgaben aus der Stunde</strong>. Rechne zunächst jede Aufgabe komplett selbstständig in deinem Heft nach den 4 Schritten durch und nutze die Lösungen erst danach zur Kontrolle!
+      </p>
+
+      <div class="grid-2">
+        <!-- Hausaufgabe a) -->
+        <div class="task-interactive-card">
+          <div>
+            <div class="task-card-header">
+              <span class="task-card-pill pill-ha">Hausaufgabe a)</span>
+              <span>Schreibe in der SPF ($a = 1$)</span>
+            </div>
+            <p class="task-question">
+              Bringe die Funktion in die Scheitelpunktform und gib den Scheitelpunkt $S$ an:<br>
+              $$f(x) = x^2 - 4x + 30$$
+            </p>
+          </div>
+          <div class="reveal-box">
+            <button class="btn-reveal" onclick="toggleSection(this)">Antwort &amp; Erklärung aufdecken</button>
+            <div class="revealed-content">
+              <strong>Lösung (4 Schritte):</strong><br>
+              1. $a = 1$: Klammer um die $x$-Terme setzen: $(x^2 - 4x) + 30$<br>
+              2. Hälfte von $-4$ ist $-2$; $(-2)^2 = 4 \implies (x^2 - 4x$ <span class="qe-mark">$+ 4$</span> $- 4) + 30$<br>
+              3. 2. binomische Formel rückwärts: $(x - 2)^2 - 4 + 30$<br>
+              4. Zusammenfassen: $\mathbf{f(x) = (x - 2)^2 + 26}$<br>
+              <strong>Scheitelpunkt:</strong> $S(2 \mid 26)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Hausaufgabe b) -->
+        <div class="task-interactive-card">
+          <div>
+            <div class="task-card-header">
+              <span class="task-card-pill pill-ha">Hausaufgabe b)</span>
+              <span>Schreibe in der SPF ($a = 3$)</span>
+            </div>
+            <p class="task-question">
+              Bringe die Funktion in die Scheitelpunktform und gib den Scheitelpunkt $S$ an:<br>
+              $$g(x) = 3x^2 + 30x - 5$$
+            </p>
+          </div>
+          <div class="reveal-box">
+            <button class="btn-reveal" onclick="toggleSection(this)">Antwort &amp; Erklärung aufdecken</button>
+            <div class="revealed-content">
+              <strong>Lösung (4 Schritte):</strong><br>
+              $$\begin{aligned}
+              g(x) &= 3 \cdot (x^2 + 10x) - 5 && \text{(Schritt 1: } 3 \text{ ausklammern)} \\
+                   &= 3 \cdot (x^2 + 10x + 25 - 25) - 5 && \text{(Schritt 2: } 5^2 = 25 \text{ erg\"anzen)} \\
+                   &= 3 \cdot \big((x + 5)^2 - 25\big) - 5 && \text{(Schritt 3: 1. binomische Formel)} \\
+                   &= 3(x + 5)^2 - 75 - 5 && \text{(Schritt 4a: } 3 \cdot (-25) = -75\text{)} \\
+                   &= \mathbf{3(x + 5)^2 - 80} && \text{(Schritt 4b: zusammenfassen)}
+              \end{aligned}$$
+              <strong>Scheitelpunkt:</strong> $S(-5 \mid -80)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Training 3: Unsichtbares Minus -->
+        <div class="task-interactive-card">
+          <div>
+            <div class="task-card-header">
+              <span class="task-card-pill pill-falle">Training 3</span>
+              <span>Das „unsichtbare“ Minus ($a = -1$)</span>
+            </div>
+            <p class="task-question">
+              Wandle um in die Scheitelpunktform und bestimme $S$:<br>
+              $$p(x) = -x^2 + 8x - 10$$
+            </p>
+          </div>
+          <div class="reveal-box">
+            <button class="btn-reveal" onclick="toggleSection(this)">Antwort &amp; Erklärung aufdecken</button>
+            <div class="revealed-content">
+              <strong>Lösung (4 Schritte):</strong><br>
+              1. $-1$ ausklammern (Vorzeichenwechsel beachten!): $-1(x^2 - 8x) - 10$<br>
+              2. Hälfte von $-8$ ist $-4$; $(-4)^2 = 16$: $-1(x^2 - 8x + 16 - 16) - 10$<br>
+              3. Binom rückwärts: $-1\big((x - 4)^2 - 16\big) - 10$<br>
+              4. Ausmultiplizieren ($-1 \cdot (-16) = +16$) &amp; zusammenfassen:<br>
+              $p(x) = -(x - 4)^2 + 16 - 10 = \mathbf{-(x - 4)^2 + 6} \implies S(4 \mid 6)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Training 4: Faktor a = 0,5 -->
+        <div class="task-interactive-card">
+          <div>
+            <div class="task-card-header">
+              <span class="task-card-pill">Training 4</span>
+              <span>Dezimalzahl als Vorfaktor ($a = 0{,}5$)</span>
+            </div>
+            <p class="task-question">
+              Wandle um in die Scheitelpunktform (Tipp: Durch $0{,}5$ teilen bedeutet mal $2$ nehmen!):<br>
+              $$k(x) = 0{,}5x^2 - 6x + 20$$
+            </p>
+          </div>
+          <div class="reveal-box">
+            <button class="btn-reveal" onclick="toggleSection(this)">Antwort &amp; Erklärung aufdecken</button>
+            <div class="revealed-content">
+              <strong>Lösung (4 Schritte):</strong><br>
+              1. $0{,}5$ ausklammern ($-6 : 0{,}5 = -12$): $0{,}5(x^2 - 12x) + 20$<br>
+              2. Hälfte von $-12$ ist $-6$; $(-6)^2 = 36$: $0{,}5(x^2 - 12x + 36 - 36) + 20$<br>
+              3. Binom rückwärts: $0{,}5\big((x - 6)^2 - 36\big) + 20$<br>
+              4. Ausmultiplizieren ($0{,}5 \cdot (-36) = -18$) &amp; zusammenfassen:<br>
+              $k(x) = 0{,}5(x - 6)^2 - 18 + 20 = \mathbf{0{,}5(x - 6)^2 + 2} \implies S(6 \mid 2)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Training 5: Ungerade Zahl vor x -->
+        <div class="task-interactive-card">
+          <div>
+            <div class="task-card-header">
+              <span class="task-card-pill">Training 5</span>
+              <span>Kommazahlen in der Ergänzung (ungerade Mitte)</span>
+            </div>
+            <p class="task-question">
+              Auch bei ungeraden Zahlen funktioniert „Hälfte quadrieren“ genauso:<br>
+              $$m(x) = x^2 + 5x + 4$$
+            </p>
+          </div>
+          <div class="reveal-box">
+            <button class="btn-reveal" onclick="toggleSection(this)">Antwort &amp; Erklärung aufdecken</button>
+            <div class="revealed-content">
+              <strong>Lösung (4 Schritte):</strong><br>
+              1. $(x^2 + 5x) + 4$<br>
+              2. Hälfte von $5$ ist $2{,}5$; $(2{,}5)^2 = 6{,}25$: $(x^2 + 5x + 6{,}25 - 6{,}25) + 4$<br>
+              3. Binom rückwärts: $(x + 2{,}5)^2 - 6{,}25 + 4$<br>
+              4. Zusammenfassen: $\mathbf{m(x) = (x + 2{,}5)^2 - 2{,}25} \implies S(-2{,}5 \mid -2{,}25)$.
+            </div>
+          </div>
+        </div>
+
+        <!-- Training 6: Fehlersuche -->
+        <div class="task-interactive-card">
+          <div>
+            <div class="task-card-header">
+              <span class="task-card-pill pill-falle">Fehleranalyse</span>
+              <span>Wo steckt der Rechenfehler?</span>
+            </div>
+            <p class="task-question">
+              Ein Schüler formt $r(x) = 2x^2 + 8x + 3$ um und schreibt:<br>
+              <em>„$= 2(x^2 + 4x) + 3 = 2(x^2 + 4x + 4 - 4) + 3 = 2(x + 2)^2 - 4 + 3 = 2(x + 2)^2 - 1$“</em>.<br>
+              Finde den Fehler und korrigiere das Ergebnis.
+            </p>
+          </div>
+          <div class="reveal-box">
+            <button class="btn-reveal" onclick="toggleSection(this)">Antwort &amp; Erklärung aufdecken</button>
+            <div class="revealed-content">
+              <strong>Der Fehler (Schritt 4):</strong><br>
+              Beim Übergang in Schritt 3/4 wurde vergessen, dass $-4$ noch in der Klammer mit dem Vorfaktor $2$ steht! Es muss $2 \cdot (-4) = -8$ gerechnet werden.<br><br>
+              <strong>Korrekte Rechnung:</strong><br>
+              $r(x) = 2\big((x + 2)^2 - 4\big) + 3 = 2(x + 2)^2 - 8 + 3 = \mathbf{2(x + 2)^2 - 5} \implies S(-2 \mid -5)$.
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- ========================================================
+       JAVASCRIPT: LIVE-UMWANDLUNGS-LABOR (NF -> SPF)
+       ======================================================== -->
+  <script>
+    const ORIGIN_X = 270;
+    const ORIGIN_Y = 210;
+    const SCALE_X = 24;
+    const SCALE_Y = 12;
+
+    let visibleSteps = 4;
+
+    function fmt(n) {
+      const rounded = Math.round(n * 10000) / 10000;
+      if (Object.is(rounded, -0) || rounded === 0) return "0";
+      return String(rounded).replace('.', ',');
+    }
+
+    function fmtCoeff(val, varPart, isFirst) {
+      const r = Math.round(val * 10000) / 10000;
+      if (r === 0) return "";
+      const abs = Math.abs(r);
+      const sign = r < 0 ? (isFirst ? "-" : " - ") : (isFirst ? "" : " + ");
+      if (varPart !== "" && abs === 1) {
+        return sign + varPart;
+      }
+      return sign + fmt(abs) + varPart;
+    }
+
+    function fmtSigned(val, isFirst) {
+      const r = Math.round(val * 10000) / 10000;
+      if (r === 0) return isFirst ? "0" : "";
+      const sign = r < 0 ? (isFirst ? "-" : " - ") : (isFirst ? "" : " + ");
+      return sign + fmt(Math.abs(r));
+    }
+
+    function setPreset(aVal, bVal, cVal, btn) {
+      document.getElementById('sliderA').value = aVal;
+      document.getElementById('sliderB').value = bVal;
+      document.getElementById('sliderC').value = cVal;
+
+      document.querySelectorAll('.button-selector-row .btn-day').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      updateLab();
+    }
+
+    function onSliderChange() {
+      document.querySelectorAll('.button-selector-row .btn-day').forEach(b => b.classList.remove('active'));
+      updateLab();
+    }
+
+    function setVisibleSteps(count) {
+      visibleSteps = count;
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`btnStep${i}`);
+        const box = document.getElementById(`boxStep${i}`);
+        if (btn) btn.classList.toggle('active', i === count);
+        if (box) box.classList.toggle('step-hidden', i > count);
+      }
+    }
+
+    function initGrid() {
+      const gridG = document.getElementById('labGrid');
+      const ticksG = document.getElementById('labTicks');
+      if (!gridG || !ticksG) return;
+
+      let gridHtml = "";
+      let ticksHtml = "";
+
+      for (let x = -10; x <= 10; x++) {
+        const px = ORIGIN_X + x * SCALE_X;
+        gridHtml += `<line x1="${px}" y1="15" x2="${px}" y2="345" />`;
+        if (x !== 0 && x % 2 === 0) {
+          ticksHtml += `<text x="${px}" y="${ORIGIN_Y + 13}" text-anchor="middle">${x}</text>`;
+        }
+      }
+      for (let y = -10; y <= 16; y += 2) {
+        const py = ORIGIN_Y - y * SCALE_Y;
+        if (py >= 15 && py <= 345) {
+          gridHtml += `<line x1="20" y1="${py}" x2="520" y2="${py}" />`;
+          if (y !== 0 && y % 4 === 0) {
+            ticksHtml += `<text x="${ORIGIN_X - 7}" y="${py + 3.5}" text-anchor="end">${y}</text>`;
+          }
+        }
+      }
+      gridG.innerHTML = gridHtml;
+      ticksG.innerHTML = ticksHtml;
+    }
+
+    function updateLab() {
+      const a = parseFloat(document.getElementById('sliderA').value);
+      const b = parseFloat(document.getElementById('sliderB').value);
+      const c = parseFloat(document.getElementById('sliderC').value);
+
+      document.getElementById('lblA').textContent = `a = ${a > 0 ? '+' : ''}${fmt(a)}`;
+      document.getElementById('lblB').textContent = `b = ${b > 0 ? '+' : ''}${fmt(b)}`;
+      document.getElementById('lblC').textContent = `c = ${c > 0 ? '+' : ''}${fmt(c)}`;
+
+      // Sonderfall a = 0 abfangen
+      if (a === 0) {
+        const lin = fmtCoeff(b, "x", true) + fmtSigned(c, b === 0);
+        document.getElementById('exprStep0').innerHTML = `$f(x) = ${lin}$`;
+        document.getElementById('exprStep1').innerHTML = "Bei $a = 0$ existiert kein quadratisches Glied $ax^2$.";
+        document.getElementById('exprStep2').innerHTML = "Es liegt eine lineare Funktion (Gerade) vor – keine Parabel!";
+        document.getElementById('exprStep3').innerHTML = "Keine quadratische Ergänzung möglich.";
+        document.getElementById('exprStep4').innerHTML = `$f(x) = ${lin}$ (Gerade)`;
+        document.getElementById('kpiSp').innerHTML = "kein Scheitel";
+        document.getElementById('kpiPy').innerHTML = `$P_y(0 \\mid ${fmt(c)})$`;
+        document.getElementById('labNote').innerHTML = "<strong>Hinweis:</strong> Für eine Parabel muss $a \\neq 0$ sein. Schiebe den Regler für $a$ auf einen Wert ungleich 0.";
+        drawGraph(0, b, c, 0, c);
+        triggerKaTeX();
+        return;
+      }
+
+      const p = b / a;          // Koeffizient vor x in der Klammer
+      const half = p / 2;       // Hälfte (für das Binom)
+      const q = half * half;    // Quadratische Ergänzungszahl
+      const d = -half;          // Scheitelpunkt x-Koordinate
+      const restOut = -a * q;   // Ausmultiplizierter Rest
+      const e = restOut + c;    // Scheitelpunkt y-Koordinate
+
+      // Ausgangsform
+      const nfStr = fmtCoeff(a, "x^2", true) + fmtCoeff(b, "x", false) + fmtSigned(c, false);
+      document.getElementById('exprStep0').innerHTML = `$f(x) = ${nfStr}$`;
+
+      const cTail = fmtSigned(c, false);
+      const aPrefix = a === 1 ? "" : (a === -1 ? "-1 \\cdot " : `${fmt(a)} \\cdot `);
+      const pTerm = fmtCoeff(p, "x", false);
+
+      // Schritt 1
+      if (a === 1) {
+        document.getElementById('tagStep1').innerHTML = "Schritt 1 · Vorfaktor $a = 1$ (Klammer um $x$-Terme setzen)";
+        document.getElementById('exprStep1').innerHTML = `$f(x) = (x^2${pTerm})${cTail}$`;
+      } else {
+        document.getElementById('tagStep1').innerHTML = `Schritt 1 · Vorfaktor $a = ${fmt(a)}$ vorne ausklammern ($${fmt(c)}$ bleibt draußen)`;
+        document.getElementById('exprStep1').innerHTML = `$f(x) = ${aPrefix}(x^2${pTerm})${cTail}$`;
+      }
+
+      // Schritt 2
+      if (p === 0) {
+        document.getElementById('tagStep2').innerHTML = "Schritt 2 · Kein lineares Glied ($p = 0$), keine Ergänzung nötig";
+        document.getElementById('exprStep2').innerHTML = `$f(x) = ${aPrefix}x^2${cTail}$`;
+      } else {
+        document.getElementById('tagStep2').innerHTML = `Schritt 2 · Hälfte von $${fmt(p)}$ ist $${fmt(half)}$ $\\to$ $+${fmt(q)} - ${fmt(q)}$ ergänzen`;
+        document.getElementById('exprStep2').innerHTML =
+          `$f(x) = ${aPrefix}\\big(x^2${pTerm}$ <span class="qe-mark">$+ ${fmt(q)}$</span> $- ${fmt(q)}\\big)${cTail}$`;
+      }
+
+      // Schritt 3
+      const binomExpr = half === 0
+        ? "x^2"
+        : (half > 0 ? `(x + ${fmt(half)})^2` : `(x - ${fmt(Math.abs(half))})^2`);
+      const binomType = half >= 0 ? "1." : "2.";
+
+      if (p === 0) {
+        document.getElementById('tagStep3').innerHTML = "Schritt 3 · Bereits Scheitelpunktform-Klammer";
+        document.getElementById('exprStep3').innerHTML = `$f(x) = ${aPrefix}x^2${cTail}$`;
+      } else if (a === 1) {
+        document.getElementById('tagStep3').innerHTML = `Schritt 3 · ${binomType} binomische Formel rückwärts`;
+        document.getElementById('exprStep3').innerHTML = `$f(x) = ${binomExpr} - ${fmt(q)}${cTail}$`;
+      } else {
+        document.getElementById('tagStep3').innerHTML = `Schritt 3 · ${binomType} binomische Formel rückwärts (große Klammer bleibt!)`;
+        document.getElementById('exprStep3').innerHTML = `$f(x) = ${aPrefix}\\big(${binomExpr} - ${fmt(q)}\\big)${cTail}$`;
+      }
+
+      // Schritt 4
+      const aSpfPrefix = a === 1 ? "" : (a === -1 ? "-" : `${fmt(a)} \\cdot `);
+      const eTail = fmtSigned(e, false);
+      const spfFinal = `${aSpfPrefix}${binomExpr}${eTail}`;
+
+      if (p === 0) {
+        document.getElementById('tagStep4').innerHTML = "Schritt 4 · Fertige Scheitelpunktform &amp; Scheitelpunkt";
+        document.getElementById('exprStep4').innerHTML = `$\\mathbf{f(x) = ${spfFinal}} \\implies S(0 \\mid ${fmt(e)})$`;
+      } else if (a === 1) {
+        document.getElementById('tagStep4').innerHTML = "Schritt 4 · Zahlen hinten zusammenfassen &amp; Scheitelpunkt ablesen";
+        document.getElementById('exprStep4').innerHTML =
+          `$\\mathbf{f(x) = ${spfFinal}} \\implies \\mathbf{S(${fmt(d)} \\mid ${fmt(e)})}$`;
+      } else {
+        document.getElementById('tagStep4').innerHTML = `Schritt 4 · $${fmt(a)} \\cdot (-${fmt(q)}) = ${fmtSigned(restOut, true)}$ ausmultiplizieren &amp; zusammenfassen`;
+        document.getElementById('exprStep4').innerHTML =
+          `$f(x) = ${aSpfPrefix}${binomExpr}${fmtSigned(restOut, false)}${cTail}$<br>` +
+          `$\\phantom{f(x)} = \\mathbf{${spfFinal}} \\implies \\mathbf{S(${fmt(d)} \\mid ${fmt(e)})}$`;
+      }
+
+      // KPIs & Kommentar
+      document.getElementById('kpiSp').innerHTML = `$S(${fmt(d)} \\mid ${fmt(e)})$`;
+      document.getElementById('kpiPy').innerHTML = `$P_y(0 \\mid ${fmt(c)})$`;
+      document.getElementById('labNote').innerHTML =
+        `<strong>Abgleich:</strong> In der Normalform liest du $P_y(0 \\mid ${fmt(c)})$ ab – nach den 4 Schritten findest du den Scheitelpunkt $S(${fmt(d)} \\mid ${fmt(e)})$.`;
+
+      drawGraph(a, b, c, d, e);
+      triggerKaTeX();
+    }
+
+    function drawGraph(a, b, c, d, e) {
+      const pathEl = document.getElementById('labParabola');
+      const spGroup = document.getElementById('labSpGroup');
+      const pyGroup = document.getElementById('labPyGroup');
+
+      let pts = [];
+      for (let x = -11; x <= 11; x += 0.08) {
+        const y = a === 0 ? (b * x + c) : (a * (x - d) * (x - d) + e);
+        const px = ORIGIN_X + x * SCALE_X;
+        const py = ORIGIN_Y - y * SCALE_Y;
+        if (py >= -30 && py <= 390) {
+          pts.push(`${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+      }
+      pathEl.setAttribute('d', pts.length > 0 ? `M ${pts.join(' L ')}` : '');
+      pathEl.setAttribute('stroke', a < 0 ? '#b91c1c' : '#1e3a8a');
+
+      // Scheitelpunkt S
+      if (a === 0) {
+        spGroup.innerHTML = '';
+      } else {
+        const sx = ORIGIN_X + d * SCALE_X;
+        const sy = ORIGIN_Y - e * SCALE_Y;
+        if (sy >= 18 && sy <= 342 && sx >= 24 && sx <= 516) {
+          const lblX = sx > 410 ? sx - 96 : sx + 10;
+          const lblY = sy < 44 ? sy + 8 : sy - 24;
+          spGroup.innerHTML = `
+            <circle cx="${sx}" cy="${sy}" r="5.5" fill="#047857" stroke="#ffffff" stroke-width="2" />
+            <rect x="${lblX}" y="${lblY}" width="88" height="21" rx="4" fill="#ecfdf5" stroke="#047857" stroke-width="1.2" />
+            <text x="${lblX + 44}" y="${lblY + 14.5}" font-size="10.2" font-weight="800" fill="#065f46" text-anchor="middle">S(${fmt(d)} | ${fmt(e)})</text>
+          `;
+        } else {
+          const edgeY = e > 0 ? 22 : 322;
+          const arrowDir = e > 0 ? "↑" : "↓";
+          spGroup.innerHTML = `
+            <rect x="330" y="${edgeY}" width="175" height="22" rx="4" fill="#ecfdf5" stroke="#047857" stroke-width="1.2" />
+            <text x="417" y="${edgeY + 15}" font-size="10.2" font-weight="800" fill="#065f46" text-anchor="middle">${arrowDir} S(${fmt(d)} | ${fmt(e)}) außerhalb</text>
+          `;
+        }
+      }
+
+      // y-Achsenabschnitt Py(0|c)
+      const cy = ORIGIN_Y - c * SCALE_Y;
+      if (cy >= 18 && cy <= 342) {
+        const tagY = (Math.abs(c - e) < 1.5 && Math.abs(d) < 2) ? cy + 12 : cy - 10;
+        pyGroup.innerHTML = `
+          <circle cx="${ORIGIN_X}" cy="${cy}" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2" />
+          <rect x="${ORIGIN_X - 96}" y="${tagY}" width="88" height="21" rx="4" fill="#fdfaff" stroke="#7c3aed" stroke-width="1.2" />
+          <text x="${ORIGIN_X - 52}" y="${tagY + 14.5}" font-size="10.2" font-weight="800" fill="#5b21b6" text-anchor="middle">Py(0 | ${fmt(c)})</text>
+        `;
+      } else {
+        const edgeY = c > 0 ? 22 : 322;
+        const arrowDir = c > 0 ? "↑" : "↓";
+        pyGroup.innerHTML = `
+          <rect x="28" y="${edgeY}" width="160" height="22" rx="4" fill="#fdfaff" stroke="#7c3aed" stroke-width="1.2" />
+          <text x="108" y="${edgeY + 15}" font-size="10.2" font-weight="800" fill="#5b21b6" text-anchor="middle">${arrowDir} Py(0 | ${fmt(c)}) außerhalb</text>
+        `;
+      }
+    }
+
+    function toggleSection(btn) {
+      const content = btn.nextElementSibling;
+      if (content.style.display === "block") {
+        content.style.display = "none";
+        btn.textContent = "Antwort & Erklärung aufdecken";
+        btn.classList.remove("active");
+      } else {
+        content.style.display = "block";
+        btn.textContent = "Antwort verbergen";
+        btn.classList.add("active");
+        triggerKaTeX();
+      }
+    }
+
+    function initPage() {
+      initGrid();
+      updateLab();
+      setVisibleSteps(4);
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
+  </script>
+
+</body>
+</html>

@@ -454,8 +454,10 @@
       font-size: 1.02rem;
       color: var(--ink-blue);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
+      flex: 1 1 320px;
+      line-height: 1.45;
     }
 
     .q-badge {
@@ -470,6 +472,7 @@
       font-size: 0.85rem;
       font-weight: 800;
       flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .btn-reveal {
@@ -901,7 +904,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">1</span> Was ist der Unterschied zwischen <code>&lt;head&gt;</code> und <code>&lt;header&gt;</code>?</div>
+          <div class="question-title"><span class="q-badge">1</span><span>Was ist der Unterschied zwischen <code>&lt;head&gt;</code> und <code>&lt;header&gt;</code>?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -911,7 +914,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">2</span> Warum sind <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> und <code>&lt;main&gt;</code> besser, als alle Elemente einfach lose in den <code>&lt;body&gt;</code> zu schreiben?</div>
+          <div class="question-title"><span class="q-badge">2</span><span>Warum sind <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code> und <code>&lt;main&gt;</code> besser, als alle Elemente einfach lose in den <code>&lt;body&gt;</code> zu schreiben?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -921,7 +924,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">3</span> Warum gehört die erste Zeile einer Datentabelle in <code>&lt;th&gt;</code>-Zellen statt einfach in <code>&lt;td&gt;&lt;strong&gt;...&lt;/strong&gt;&lt;/td&gt;</code>?</div>
+          <div class="question-title"><span class="q-badge">3</span><span>Warum gehört die erste Zeile einer Datentabelle in <code>&lt;th&gt;</code>-Zellen statt einfach in <code>&lt;td&gt;&lt;strong&gt;...&lt;/strong&gt;&lt;/td&gt;</code>?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -931,7 +934,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">4</span> Darf eine HTML-Seite zweimal das Element <code>&lt;main&gt;</code> enthalten?</div>
+          <div class="question-title"><span class="q-badge">4</span><span>Darf eine HTML-Seite zweimal das Element <code>&lt;main&gt;</code> enthalten?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">

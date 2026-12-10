@@ -542,8 +542,10 @@
       font-size: 1.02rem;
       color: var(--ink-blue);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
+      flex: 1 1 320px;
+      line-height: 1.45;
     }
 
     .q-badge {
@@ -558,6 +560,7 @@
       font-size: 0.85rem;
       font-weight: 800;
       flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .btn-reveal {
@@ -944,7 +947,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">1</span> Warum funktioniert <code>&lt;a href="www.wikipedia.org"&gt;Wikipedia&lt;/a&gt;</code> nicht als externer Link?</div>
+          <div class="question-title"><span class="q-badge">1</span><span>Warum funktioniert <code>&lt;a href="www.wikipedia.org"&gt;Wikipedia&lt;/a&gt;</code> nicht als externer Link?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -954,7 +957,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">2</span> Ein Team schreibt <code>&lt;img src="C:\Users\Lisa\Desktop\foto.jpg" alt="Team"&gt;</code>. Auf Lisas PC klappt es, bei der Abgabe nicht. Warum?</div>
+          <div class="question-title"><span class="q-badge">2</span><span>Ein Team schreibt <code>&lt;img src="C:\Users\Lisa\Desktop\foto.jpg" alt="Team"&gt;</code>. Auf Lisas PC klappt es, bei der Abgabe nicht. Warum?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -964,7 +967,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">3</span> Welche zwei wichtigen Aufgaben erfüllt das <code>alt</code>-Attribut im <code>&lt;img&gt;</code>-Tag?</div>
+          <div class="question-title"><span class="q-badge">3</span><span>Welche zwei wichtigen Aufgaben erfüllt das <code>alt</code>-Attribut im <code>&lt;img&gt;</code>-Tag?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
@@ -974,7 +977,7 @@
 
       <div class="question-card">
         <div class="question-header">
-          <div class="question-title"><span class="q-badge">4</span> Was ist falsch an <code>&lt;ul&gt;&lt;a href="hobby.html"&gt;Hobby&lt;/a&gt;&lt;/ul&gt;</code>?</div>
+          <div class="question-title"><span class="q-badge">4</span><span>Was ist falsch an <code>&lt;ul&gt;&lt;a href="hobby.html"&gt;Hobby&lt;/a&gt;&lt;/ul&gt;</code>?</span></div>
           <button type="button" class="btn-reveal" onclick="toggleAnswer(this)">Antwort &amp; Erklärung aufdecken</button>
         </div>
         <div class="answer-panel">
