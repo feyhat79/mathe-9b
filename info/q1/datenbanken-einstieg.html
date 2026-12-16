@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Einstieg: Relationale Datenbanken &amp; ER-Modellierung | Informatik Q1</title>
+
+  <!-- Verbindliches zentrales Stylesheet (Schulheft-, Tafelbild- & Lernatelier-Stil) -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <!-- KaTeX für mathematische Formeln -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script>
+    function triggerKaTeX() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(triggerKaTeX, 30);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', triggerKaTeX);
+    } else {
+      triggerKaTeX();
+    }
+    window.addEventListener('load', triggerKaTeX);
+  </script>
+
+  <style>
+    /* Ergänzende Layout-Klassen im Calibri-Heftstil (strikt ohne border-left-Balken) */
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.92em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .phase-badge {
+      margin-left: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+
+    /* 4-Spalten-Raster für unsere Hogwarts-Sammlung */
+    .world-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 820px) {
+      .world-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .world-grid { grid-template-columns: 1fr; }
+    }
+
+    .world-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+    }
+
+    .world-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .world-box-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .world-box-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .world-list {
+      list-style: none;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--ink-black);
+    }
+
+    .world-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .world-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--ink-blue);
+      font-weight: 700;
+    }
+
+    .world-note {
+      margin-top: 0.55rem;
+      padding-top: 0.45rem;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    /* Problem- & Argument-Karten (3 Spalten, allseitiger Rahmen) */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 768px) {
+      .pillar-grid { grid-template-columns: 1fr; }
+    }
+
+    .pillar-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.15rem 1.2rem;
+    }
+
+    .pillar-card.warn-tint {
+      background: #fffafb;
+      border-color: #fecaca;
+    }
+
+    .pillar-card.blue-tint {
+      background: #f8fbff;
+      border-color: #bfdbfe;
+    }
+
+    .pillar-label {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+
+    .pillar-label.warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .pillar-label.blue {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .pillar-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 0.45rem;
+    }
+
+    .pillar-card p {
+      font-size: 0.95rem;
+      color: var(--ink-black);
+      line-height: 1.55;
+    }
+
+    /* Hervorhebungen in der Negativ-Beispiel-Tabelle */
+    .chaos-table td.dup-cell {
+      background: #fef2f2;
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .chaos-table td.conflict-cell {
+      background: #fef9c3;
+      color: #854d0e;
+      font-weight: 700;
+    }
+
+    .table-caption {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* 3-Ebenen-Schrittkarten */
+    .roadmap-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 768px) {
+      .roadmap-steps { grid-template-columns: 1fr; }
+    }
+
+    .roadmap-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .roadmap-card.active-stage {
+      background: #f8fbff;
+      border-color: #2563eb;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .roadmap-card.active-stage .stage-pill {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+
+    .roadmap-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .roadmap-card p {
+      font-size: 0.94rem;
+      color: var(--ink-black);
+      line-height: 1.55;
+    }
+
+    .roadmap-meta {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* SQL-Vorschau-Kasten */
+    .sql-preview-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.1rem 1.35rem;
+      margin-top: 1.25rem;
+    }
+
+    .sql-preview-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+      margin-bottom: 0.55rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .sql-code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      color: #0f172a;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .sql-kw {
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .sql-val {
+      color: #047857;
+      font-weight: 600;
+    }
+
+    /* Merkliste */
+    .merke-list {
+      list-style: none;
+      margin-top: 0.5rem;
+    }
+
+    .merke-list li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 0.55rem;
+      color: #111827;
+    }
+
+    .merke-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .svg-flow-container {
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1rem 0.75rem;
+      margin: 1.25rem 0;
+    }
+
+    .svg-flow-container svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixierte Kapitel-Navigationsleiste im Tafel-Look -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht Q1</a>
+      <div class="presenter-title">
+        <span>Reihe 3: Relationale Datenbanken</span>
+        <span class="presenter-tag">Q1 Informatik</span>
+      </div>
+    </div>
+    <div class="presenter-actions">
+      <a href="datenbanken-einstieg.html" class="presenter-tab-btn active">1. Einstieg &amp; Überblick</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Deckblatt-Header -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Informatik Qualifikationsphase 1 (Q1) • Reihe 3: Relationale Datenbanken</span>
+        <span>Szenario: Schulverwaltung Hogwarts</span>
+      </div>
+      <h1>Vom Datenchaos zur Datenbank: Warum wir zuerst modellieren</h1>
+      <p class="sheet-intro">
+        Fast jede moderne Anwendung – von <strong>WebUntis</strong> über <strong>Instagram</strong> und <strong>Spotify</strong> bis zu Online-Shops – speichert riesige Mengen an vernetzten Daten. In dieser Reihe entwickeln wir schrittweise eine eigene relationale Datenbank für die <strong>Schulverwaltung von Hogwarts</strong> – von der ersten Skizze bis zu echten SQL-Abfragen.
+      </p>
+    </header>
+
+    <!-- Karte 1: Unser Szenario / Miniwelt Hogwarts -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">1</span>
+        <span>Unser Ausgangspunkt: Die „Miniwelt“ Hogwarts</span>
+        <span class="phase-badge">Unterrichtssammlung</span>
+      </div>
+
+      <p>
+        Wenn Informatiker eine Datenbank entwerfen, betrachten sie nicht das gesamte Universum, sondern einen klar abgegrenzten Ausschnitt der Wirklichkeit – die sogenannte <span class="highlighter">Miniwelt</span>. In unserer letzten Stunde haben wir genau diese Miniwelt für Hogwarts gesammelt:
+      </p>
+
+      <div class="world-grid">
+        <div class="world-box">
+          <div class="world-box-header">
+            <span class="world-box-title">Zauberschüler</span>
+            <span class="world-box-tag">Personen</span>
+          </div>
+          <ul class="world-list">
+            <li>Harry Potter</li>
+            <li>Draco Malfoy</li>
+            <li>Hermine Granger</li>
+            <li>Ron Weasley</li>
+            <li>Jnell Besenbruch</li>
+          </ul>
+          <div class="world-note">Sonderfall aus der Sammlung: <strong>Tom Riddle</strong></div>
+        </div>
+
+        <div class="world-box">
+          <div class="world-box-header">
+            <span class="world-box-title">Häuser</span>
+            <span class="world-box-tag">Gruppen</span>
+          </div>
+          <ul class="world-list">
+            <li>Slytherin</li>
+            <li>Hufflepuff</li>
+            <li>Gryffindor</li>
+            <li>Ravenclaw</li>
+          </ul>
+          <div class="world-note">Jeder Schüler gehört zu einem Haus.</div>
+        </div>
+
+        <div class="world-box">
+          <div class="world-box-header">
+            <span class="world-box-title">Lehrer</span>
+            <span class="world-box-tag">Personal</span>
+          </div>
+          <ul class="world-list">
+            <li>Severus Snape</li>
+            <li>Minerva McGonagall</li>
+            <li>Albus Dumbledore</li>
+            <li>Diva Sagherin</li>
+          </ul>
+          <div class="world-note">Unterrichten Kurse und leiten teils Häuser.</div>
+        </div>
+
+        <div class="world-box">
+          <div class="world-box-header">
+            <span class="world-box-title">Kurse</span>
+            <span class="world-box-tag">Unterricht</span>
+          </div>
+          <ul class="world-list">
+            <li>VgddK</li>
+            <li>Zaubertränke</li>
+            <li>Kräuterkunde</li>
+            <li>Verwandlung</li>
+            <li>Besenfliegen</li>
+          </ul>
+          <div class="world-note">Werden von vielen Schülern besucht.</div>
+        </div>
+      </div>
+
+      <div class="comment-notebook-banner">
+        <strong>Leitfrage unserer Reihe:</strong> Wie speichern wir all diese Informationen und ihre Zusammenhänge so in einem Computer, dass nichts doppelt gepflegt werden muss, keine Widersprüche entstehen und wir blitzschnell beliebige Fragen beantworten können?
+      </div>
+    </section>
+
+    <!-- Karte 2: Warum überhaupt Datenbanken? -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">2</span>
+        <span>Warum reichen Pergamentrollen oder eine Excel-Tabelle nicht aus?</span>
+        <span class="phase-badge">Problemaufriss</span>
+      </div>
+
+      <p>
+        Ein naheliegender erster Gedanke wäre: <em>„Wir schreiben einfach alles zusammen in eine einzige große Tabelle.“</em> Schauen wir uns an, was im Sekretariat von Hogwarts sofort passiert, wenn man genau das versucht:
+      </p>
+
+      <div class="table-responsive">
+        <table class="sheet-calc-table chaos-table">
+          <thead>
+            <tr>
+              <th>Schüler</th>
+              <th>Haus</th>
+              <th>Hauspunkte</th>
+              <th>Kurs</th>
+              <th>Lehrer</th>
+              <th>Raum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hermine Granger</td>
+              <td class="dup-cell">Gryffindor</td>
+              <td class="conflict-cell">340</td>
+              <td>Zaubertränke</td>
+              <td class="dup-cell">Severus Snape</td>
+              <td class="dup-cell">Kerker</td>
+            </tr>
+            <tr>
+              <td>Hermine Granger</td>
+              <td class="dup-cell">Gryffindor</td>
+              <td class="conflict-cell">350</td>
+              <td>VgddK</td>
+              <td>Diva Sagherin</td>
+              <td>Nordturm</td>
+            </tr>
+            <tr>
+              <td>Harry Potter</td>
+              <td class="dup-cell">Gryffindor</td>
+              <td class="conflict-cell">340</td>
+              <td>Zaubertränke</td>
+              <td class="dup-cell">Severus Snape</td>
+              <td class="dup-cell">Kerker</td>
+            </tr>
+            <tr>
+              <td>Jnell Besenbruch</td>
+              <td class="dup-cell">Gryffindor</td>
+              <td class="conflict-cell">340</td>
+              <td>Verwandlung</td>
+              <td>Minerva McGonagall</td>
+              <td>Raum 3C</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="table-caption">
+          <strong>Beobachtung:</strong> Rot markierte Einträge wiederholen sich ständig. Bei den gelb markierten Hauspunkten hat Gryffindor plötzlich gleichzeitig <code>340</code> und <code>350</code> Punkte – ein klassischer Datenwiderspruch.
+        </p>
+      </div>
+
+      <div class="pillar-grid">
+        <div class="pillar-card warn-tint">
+          <span class="pillar-label warn">Problem 1</span>
+          <h3>Redundanz (Doppelte Daten)</h3>
+          <p>
+            Jedes Mal, wenn Hermine einen weiteren Kurs belegt, müssen ihr Haus, die aktuellen Hauspunkte und die Kursdaten erneut gespeichert werden. Das verschwendet Speicherplatz und erzeugt unnötige Schreibarbeit.
+          </p>
+        </div>
+
+        <div class="pillar-card warn-tint">
+          <span class="pillar-label warn">Problem 2</span>
+          <h3>Inkonsistenz (Widersprüche)</h3>
+          <p>
+            Vergibt McGonagall 10 Punkte für Gryffindor oder zieht Severus in einen anderen Raum um, muss das an dutzenden Zeilen gleichzeitig geändert werden. Wird nur eine Zeile übersehen, widerspricht sich der Datenbestand.
+          </p>
+        </div>
+
+        <div class="pillar-card warn-tint">
+          <span class="pillar-label warn">Problem 3</span>
+          <h3>Mehrbenutzer &amp; Suche</h3>
+          <p>
+            Wenn mehrere Lehrkräfte gleichzeitig Daten ändern oder Dumbledore schnell wissen will, welche Schüler aus Jahrgang 5 sowohl <em>Zaubertränke</em> als auch <em>Kräuterkunde</em> besuchen, stößt eine flache Datei an ihre Grenzen.
+          </p>
+        </div>
+      </div>
+
+      <div class="insight-card card-blue">
+        <strong>Die Lösung – Ein relationales Datenbanksystem (RDBMS):</strong> Informationen werden nicht in einer riesigen Liste vermischt, sondern sauber in getrennte, miteinander verknüpfte Bausteine zerlegt. Jede Information steht idealerweise <strong>genau einmal</strong> an ihrer zentralen Stelle – Änderungen wirken sofort überall, und gezielte Suchanfragen liefern in Millisekunden verlässliche Ergebnisse.
+      </div>
+    </section>
+
+    <!-- Karte 3: Warum starten wir mit dem ER-Modell? -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">3</span>
+        <span>Warum fangen wir mit dem ER-Modell an?</span>
+        <span class="phase-badge">Konzeption &amp; Bauplan</span>
+      </div>
+
+      <p>
+        Niemand baut ein Schloss wie Hogwarts, indem einfach drauflos gemauert wird – vor dem ersten Stein entsteht ein präziser <span class="highlighter">Bauplan</span>. Genau diese Rolle übernimmt in der Informatik das <strong>Entity-Relationship-Modell (ER-Modell)</strong>.
+      </p>
+
+      <div class="pillar-grid">
+        <div class="pillar-card blue-tint">
+          <span class="pillar-label blue">Grund 1</span>
+          <h3>Erst denken, dann programmieren</h3>
+          <p>
+            Bevor eine einzige Tabelle angelegt oder eine Zeile Code geschrieben wird, klären wir rein konzeptionell: <em>Welche Dinge existieren in unserer Miniwelt? Welche Eigenschaften haben sie? Wie hängen sie zusammen?</em>
+          </p>
+        </div>
+
+        <div class="pillar-card blue-tint">
+          <span class="pillar-label blue">Grund 2</span>
+          <h3>Eine gemeinsame Sprache</h3>
+          <p>
+            Ein ER-Diagramm ist so klar und visuell, dass Informatiker und Auftraggeber (z. B. die Schulleitung von Hogwarts) gemeinsam Regeln prüfen können: <em>Darf ein Schüler in zwei Häusern sein? Hat jedes Haus genau einen Hauslehrer?</em>
+          </p>
+        </div>
+
+        <div class="pillar-card blue-tint">
+          <span class="pillar-label blue">Grund 3</span>
+          <h3>Fehler korrigieren, solange sie billig sind</h3>
+          <p>
+            Einen Denkfehler im ER-Diagramm behebt man mit zwei Strichen. Einen Strukturfehler in einer laufenden Datenbank mit tausenden Schülern und Noten zu reparieren, kostet enorm viel Zeit – oder führt zu Datenverlust.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Karte 4: Der Weg vom ER-Modell zu SQL -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">4</span>
+        <span>Unser Fahrplan: Wie führt das ER-Modell zu SQL?</span>
+        <span class="phase-badge">3-Ebenen-Architektur</span>
+      </div>
+
+      <p>
+        Von der ersten Ideensammlung bis zur fertigen, abfragbaren Datenbank folgt die Informatik einem festen, dreistufigen Entwicklungsweg. Jede Stufe baut systematisch auf der vorherigen auf:
+      </p>
+
+      <!-- Tafelbild-SVG: 3-Ebenen-Prozesskette -->
+      <div class="svg-flow-container" aria-label="Weg von der Miniwelt über das ER-Modell und das relationale Modell bis zu SQL">
+        <svg viewBox="0 0 860 155" width="860" height="155" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Segoe UI, Arial, sans-serif">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+            </marker>
+          </defs>
+
+          <!-- Box 0: Miniwelt -->
+          <rect x="10" y="22" width="175" height="110" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+          <text x="97.5" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">AUSGANGSPUNKT</text>
+          <text x="97.5" y="73" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Miniwelt</text>
+          <text x="97.5" y="96" text-anchor="middle" font-size="13" fill="#475569">Hogwarts-Szenario</text>
+          <text x="97.5" y="114" text-anchor="middle" font-size="12" fill="#475569">(Text &amp; Tafelbild)</text>
+
+          <!-- Pfeil 1 -->
+          <line x1="185" y1="77" x2="225" y2="77" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+
+          <!-- Box 1: ER-Modell (Hervorgehoben: aktueller Schritt) -->
+          <rect x="232" y="18" width="188" height="118" rx="8" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.4"/>
+          <rect x="275" y="8" width="102" height="20" rx="4" fill="#1e3a8a"/>
+          <text x="326" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">HIER STARTEN WIR</text>
+          <text x="326" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">1. KONZEPTUELL</text>
+          <text x="326" y="76" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">ER-Modell</text>
+          <text x="326" y="98" text-anchor="middle" font-size="12.5" fill="#1e3a8a">Bauplan als Diagramm:</text>
+          <text x="326" y="116" text-anchor="middle" font-size="12" fill="#475569">Entitäten &amp; Beziehungen</text>
+
+          <!-- Pfeil 2 -->
+          <line x1="420" y1="77" x2="460" y2="77" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+
+          <!-- Box 2: Relationales Modell -->
+          <rect x="467" y="22" width="180" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+          <text x="557" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">2. LOGISCH</text>
+          <text x="557" y="73" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111827">Relationales Modell</text>
+          <text x="557" y="96" text-anchor="middle" font-size="12.5" fill="#475569">Verknüpfte Tabellen</text>
+          <text x="557" y="114" text-anchor="middle" font-size="12" fill="#475569">(Schlüssel &amp; Normalform)</text>
+
+          <!-- Pfeil 3 -->
+          <line x1="647" y1="77" x2="687" y2="77" stroke="#1e3a8a" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+
+          <!-- Box 3: SQL -->
+          <rect x="694" y="22" width="156" height="110" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+          <text x="772" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">3. PHYSISCH</text>
+          <text x="772" y="73" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">SQL-Datenbank</text>
+          <text x="772" y="96" text-anchor="middle" font-size="12.5" fill="#047857">Tabellen erstellen,</text>
+          <text x="772" y="114" text-anchor="middle" font-size="12" fill="#475569">füllen &amp; abfragen</text>
+        </svg>
+      </div>
+
+      <div class="roadmap-steps">
+        <div class="roadmap-card active-stage">
+          <span class="stage-pill">Schritt 1 • Jetzt</span>
+          <h3>Konzeptuelle Ebene: ER-Modell</h3>
+          <p>
+            Wir übersetzen unsere Hogwarts-Miniwelt in ein übersichtliches <strong>ER-Diagramm</strong> aus Entitätstypen, Attributen, Beziehungen und Kardinalitäten – völlig unabhängig von einer bestimmten Software.
+          </p>
+          <div class="roadmap-meta">Ergebnis: Der Bauplan</div>
+        </div>
+
+        <div class="roadmap-card">
+          <span class="stage-pill">Schritt 2 • Danach</span>
+          <h3>Logische Ebene: Relationales Modell</h3>
+          <p>
+            Nach festen Übersetzungsregeln verwandeln wir das ER-Diagramm in konkrete <strong>Tabellen (Relationen)</strong> mit Primär- und Fremdschlüsseln und prüfen den Entwurf auf Redundanzen (Normalisierung).
+          </p>
+          <div class="roadmap-meta">Ergebnis: Das Tabellen-Schema</div>
+        </div>
+
+        <div class="roadmap-card">
+          <span class="stage-pill">Schritt 3 • Umsetzung</span>
+          <h3>Physische Ebene: SQL</h3>
+          <p>
+            Mit der Datenbanksprache <strong>SQL</strong> (<em>Structured Query Language</em>) legen wir die Tabellen tatsächlich im Datenbanksystem an, füllen sie mit unseren Daten und stellen gezielte Fragen.
+          </p>
+          <div class="roadmap-meta">Ergebnis: Laufende Datenbank</div>
+        </div>
+      </div>
+
+      <div class="sql-preview-box">
+        <div class="sql-preview-title">Ausblick: So sieht unser Ziel später in SQL aus</div>
+        <p style="font-size: 0.94rem; color: var(--ink-muted); margin-bottom: 0.65rem;">
+          Sobald unsere Hogwarts-Datenbank steht, beantwortet sie Fragen in wenigen Zeilen lesbarem Code – zum Beispiel alle Schüler aus dem Haus Gryffindor alphabetisch sortiert:
+        </p>
+        <div class="sql-code"><span class="sql-kw">SELECT</span> Vorname, Nachname, Jahrgang
+<span class="sql-kw">FROM</span> Schueler
+<span class="sql-kw">WHERE</span> Hausname = <span class="sql-val">'Gryffindor'</span>
+<span class="sql-kw">ORDER BY</span> Nachname <span class="sql-kw">ASC</span>;</div>
+      </div>
+    </section>
+
+    <!-- Karte 5: Merkheft-Sicherung -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">5</span>
+        <span>Auf einen Blick für dein Merkheft</span>
+        <span class="phase-badge">Sicherung</span>
+      </div>
+
+      <div class="merke-box">
+        <span class="merke-tag">MERKE</span>
+        <div class="merke-title">Warum Datenbanken &amp; ER-Modellierung?</div>
+        <div class="merke-content">
+          <ul class="merke-list">
+            <li><strong>Datenbank statt Einzeltabelle:</strong> Eine relationale Datenbank zerlegt Daten in sauber verknüpfte Tabellen. So werden <strong>Redundanzen</strong> (doppelte Daten) und <strong>Inkonsistenzen</strong> (Widersprüche) vermieden und schnelle, gleichzeitige Zugriffe ermöglicht.</li>
+            <li><strong>Miniwelt:</strong> Der konkrete, abgegrenzte Ausschnitt der Wirklichkeit, der abgebildet werden soll (bei uns: Zauberschüler, Häuser, Lehrer und Kurse in Hogwarts).</li>
+            <li><strong>ER-Modell (Entity-Relationship-Modell):</strong> Der konzeptionelle <strong>Bauplan</strong> der Datenbank. Er legt grafisch fest, welche Objekte, Eigenschaften und Beziehungen existieren – bevor eine einzige Tabelle programmiert wird.</li>
+            <li><strong>Der Weg zu SQL:</strong> <strong>Miniwelt</strong> → <strong>ER-Modell</strong> (Bauplan) → <strong>Relationales Modell</strong> (Tabellen mit Schlüsseln) → <strong>SQL</strong> (Umsetzung und Abfragen im Datenbanksystem).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="future-note">
+        <strong>Nächster Schritt im Unterricht:</strong> Auf dieser Grundlage entwickeln wir nun gemeinsam das <strong>ER-Diagramm für Hogwarts</strong> – angefangen bei den <em>Entitätstypen</em> und ihren <em>Attributen</em> über die <em>Beziehungen</em> bis hin zu den <em>Kardinalitäten</em>.
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
