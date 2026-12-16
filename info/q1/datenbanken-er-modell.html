@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ER-Modellierung: Entitäten, Attribute &amp; Beziehungen | Informatik Q1</title>
+
+  <!-- Verbindliches zentrales Stylesheet (Schulheft-, Tafelbild- & Lernatelier-Stil) -->
+  <link rel="stylesheet" href="../../assets/css/web-module.css">
+
+  <!-- KaTeX für mathematische Formeln -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <script>
+    function triggerKaTeX() {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      } else {
+        setTimeout(triggerKaTeX, 30);
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', triggerKaTeX);
+    } else {
+      triggerKaTeX();
+    }
+    window.addEventListener('load', triggerKaTeX);
+  </script>
+
+  <style>
+    /* Ergänzende Komponenten im Calibri-Heftstil (strikt ohne border-left-Balken) */
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.92em;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .phase-badge {
+      margin-left: auto;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+
+    /* Symbol-Legende für ER-Grundbausteine */
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin: 1.25rem 0;
+    }
+    @media (max-width: 820px) {
+      .symbol-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .symbol-grid { grid-template-columns: 1fr; }
+    }
+
+    .symbol-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.95rem 1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .symbol-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .symbol-card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Interaktiver Sortier-Check */
+    .sort-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.65rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .sort-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.9rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 720px) {
+      .sort-grid { grid-template-columns: 1fr; }
+    }
+
+    .sort-item {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.95rem 1.05rem;
+      transition: all 0.15s ease;
+    }
+
+    .sort-item.state-correct {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .sort-item.state-wrong {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .sort-term {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 0.55rem;
+    }
+
+    .sort-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--ink-black);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: var(--ink-blue);
+    }
+
+    .choice-btn.selected {
+      background: var(--ink-blue);
+      color: #ffffff;
+      border-color: var(--ink-blue);
+    }
+
+    .choice-btn.selected-correct {
+      background: #047857;
+      color: #ffffff;
+      border-color: #047857;
+    }
+
+    .choice-btn.selected-wrong {
+      background: #b91c1c;
+      color: #ffffff;
+      border-color: #b91c1c;
+    }
+
+    .sort-feedback {
+      margin-top: 0.55rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--ink-black);
+      display: none;
+    }
+
+    .sort-feedback.visible {
+      display: block;
+    }
+
+    /* Attribut-Falle (Chip-Auswahl) */
+    .chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 1rem 0 1.15rem 0;
+    }
+
+    .attr-chip {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink-black);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .attr-chip:hover {
+      border-color: #2563eb;
+      background: #f8fbff;
+    }
+
+    .attr-chip.active {
+      background: var(--ink-blue);
+      color: #ffffff;
+      border-color: var(--ink-blue);
+    }
+
+    .attr-chip.eval-ok {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #22c55e;
+    }
+
+    .attr-chip.eval-trap {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #ef4444;
+    }
+
+    .attr-chip.eval-missed {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #eab308;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0.75rem 0;
+    }
+
+    .btn-primary-sheet {
+      background: var(--ink-blue);
+      color: #ffffff;
+      border: 1px solid var(--ink-blue);
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary-sheet:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary-sheet {
+      background: #ffffff;
+      color: var(--ink-black);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary-sheet:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .feedback-box.warn {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    /* Klappbare Verständnisfragen */
+    .qa-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1.05rem 1.2rem;
+      margin: 0.9rem 0;
+    }
+
+    .qa-question {
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 0.65rem;
+    }
+
+    .qa-answer {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--ink-black);
+    }
+
+    .qa-answer.visible {
+      display: block;
+    }
+
+    /* Stufen-Umschalter für das wachsende ER-Diagramm */
+    .stage-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 1rem 0;
+    }
+
+    .stage-btn {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: var(--ink-black);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stage-btn:hover {
+      border-color: #2563eb;
+      color: var(--ink-blue);
+      background: #f8fbff;
+    }
+
+    .stage-btn.active {
+      background: var(--ink-blue);
+      color: #ffffff;
+      border-color: var(--ink-blue);
+    }
+
+    .svg-stage-box {
+      background: #ffffff;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 8px;
+      padding: 1rem 0.75rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .svg-stage-box svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .stage-caption {
+      background: #f8fbff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 0.9rem 1.15rem;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    /* Beziehungssätze */
+    .rel-sentence-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 720px) {
+      .rel-sentence-grid { grid-template-columns: 1fr; }
+    }
+
+    .rel-sentence-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+    }
+
+    .rel-verb {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--ink-blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-weight: 700;
+      margin: 0 3px;
+    }
+
+    .pk-underline {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      font-weight: 700;
+      color: var(--ink-blue);
+    }
+
+    .merke-list {
+      list-style: none;
+      margin-top: 0.5rem;
+    }
+
+    .merke-list li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 0.55rem;
+      color: #111827;
+    }
+
+    .merke-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .next-page-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 1.5rem;
+      padding: 1.1rem 1.35rem;
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 8px;
+    }
+
+    .btn-next-module {
+      display: inline-block;
+      background: #047857;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 9px 18px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-next-module:hover {
+      background: #065f46;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixierte Kapitel-Navigationsleiste im Tafel-Look -->
+  <nav class="presenter-bar">
+    <div class="presenter-left">
+      <a href="index.html" class="btn-nav-back">← Übersicht Q1</a>
+      <div class="presenter-title">
+        <span>Reihe 3: Relationale Datenbanken</span>
+        <span class="presenter-tag">Q1 Informatik</span>
+      </div>
+    </div>
+    <div class="presenter-actions">
+      <a href="datenbanken-einstieg.html" class="presenter-tab-btn">1. Einstieg &amp; Überblick</a>
+      <a href="datenbanken-er-modell.html" class="presenter-tab-btn active">2. Entitäten, Attribute &amp; Beziehungen</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Deckblatt-Header -->
+    <header class="sheet-header">
+      <div class="sheet-meta-row">
+        <span>Informatik Qualifikationsphase 1 (Q1) • Reihe 3: Relationale Datenbanken</span>
+        <span>ER-Modellierung – Teil 1</span>
+      </div>
+      <h1>Das ER-Diagramm entsteht: Entitäten, Attribute &amp; Beziehungen</h1>
+      <p class="sheet-intro">
+        Aus unserer Hogwarts-Sammlung bauen wir jetzt Schritt für Schritt den ersten echten <strong>Bauplan (ER-Diagramm)</strong>. Dabei klären wir die wichtigsten Fachbegriffe nicht nur theoretisch, sondern prüfen sie direkt an Harry Potter, Jnell Besenbruch, Tom Riddle und Diva Sagherin.
+      </p>
+    </header>
+
+    <!-- Karte 1: Entitätstyp, Entität & Attribut -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">1</span>
+        <span>Die Grundbausteine: Entitätstyp, Entität und Attribut</span>
+        <span class="phase-badge">Begriffsklärung &amp; Check</span>
+      </div>
+
+      <p>
+        In der ersten Stunde haben wir konkrete Personen, Häuser und Fächer in vier Kästen gesammelt. In der Datenbank-Informatik unterscheiden wir dabei streng zwischen der <strong>allgemeinen Klasse (Typ)</strong>, dem <strong>einzelnen konkreten Objekt</strong> und seinen <strong>Eigenschaften</strong>:
+      </p>
+
+      <div class="symbol-grid">
+        <div class="symbol-card">
+          <svg viewBox="0 0 150 54" width="140" height="50">
+            <rect x="10" y="8" width="130" height="38" rx="4" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.2"/>
+            <text x="75" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a" font-family="Calibri, Arial, sans-serif">Schueler</text>
+          </svg>
+          <h3>Entitätstyp (Rechteck)</h3>
+          <p>Oberbegriff für gleichartige Objekte der Miniwelt (z. B. <code>Schueler</code>, <code>Haus</code>).</p>
+        </div>
+
+        <div class="symbol-card">
+          <svg viewBox="0 0 150 54" width="140" height="50">
+            <rect x="10" y="8" width="130" height="38" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,3"/>
+            <text x="75" y="31" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827" font-family="Calibri, Arial, sans-serif">Hermine Granger</text>
+          </svg>
+          <h3>Entität (Ausprägung)</h3>
+          <p>Ein konkretes Einzelobjekt (z. B. Hermine Granger). Steht <em>nicht</em> im ER-Diagramm.</p>
+        </div>
+
+        <div class="symbol-card">
+          <svg viewBox="0 0 150 54" width="140" height="50">
+            <ellipse cx="75" cy="27" rx="60" ry="20" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+            <text x="75" y="32" text-anchor="middle" font-size="13.5" font-weight="700" fill="#111827" font-family="Calibri, Arial, sans-serif">Vorname</text>
+          </svg>
+          <h3>Attribut (Oval)</h3>
+          <p>Eigenschaft eines Entitätstyps (z. B. <code>Vorname</code>, <code>Jahrgang</code>, <code>Hauspunkte</code>).</p>
+        </div>
+
+        <div class="symbol-card">
+          <svg viewBox="0 0 150 54" width="140" height="50">
+            <ellipse cx="75" cy="27" rx="64" ry="20" fill="#f8fbff" stroke="#1e3a8a" stroke-width="2.2"/>
+            <text x="75" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" text-decoration="underline" font-family="Calibri, Arial, sans-serif">SchuelerID</text>
+          </svg>
+          <h3>Primärschlüssel</h3>
+          <p><strong>Unterstrichenes</strong> Attribut, das jede Entität eindeutig identifiziert.</p>
+        </div>
+      </div>
+
+      <div class="comment-notebook-banner">
+        <strong>Mitmach-Check (Partnerarbeit oder einzeln am iPad):</strong> Ordne die folgenden acht Begriffe aus unserer Hogwarts-Welt der passenden Fachkategorie zu.
+      </div>
+
+      <div class="sort-status-bar">
+        <span id="sortScoreText">Fortschritt: 0 von 8 Begriffen richtig zugeordnet</span>
+        <button type="button" class="btn-secondary-sheet" onclick="resetSortCheck()">Zurücksetzen</button>
+      </div>
+
+      <div class="sort-grid" id="sortGrid"></div>
+    </section>
+
+    <!-- Karte 2: Attribute auswählen & die Attribut-Falle -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">2</span>
+        <span>Welche Attribute gehören wohin? Die „Attribut-Falle“</span>
+        <span class="phase-badge">Entdeckungsphase</span>
+      </div>
+
+      <p>
+        Ein häufiger Stolperstein beim ersten ER-Diagramm ist die Frage: <em>Was wird als Attribut (Oval) an einen Entitätstyp gehängt – und was gehört dort bewusst <strong>nicht</strong> hinein?</em>
+      </p>
+      <p style="margin-top: 0.5rem;">
+        <strong>Aufgabe:</strong> Klicke genau die Begriffe an, die als <strong>Attribute</strong> direkt zum Entitätstyp <code>Schueler</code> gehören, und prüfe anschließend deine Auswahl.
+      </p>
+
+      <div class="chip-pool" id="attrChipPool">
+        <button type="button" class="attr-chip" data-attr="SchuelerID">SchuelerID</button>
+        <button type="button" class="attr-chip" data-attr="Vorname">Vorname</button>
+        <button type="button" class="attr-chip" data-attr="Nachname">Nachname</button>
+        <button type="button" class="attr-chip" data-attr="Jahrgang">Jahrgang</button>
+        <button type="button" class="attr-chip" data-attr="Haus">Haus</button>
+        <button type="button" class="attr-chip" data-attr="Kurse">Kurse</button>
+        <button type="button" class="attr-chip" data-attr="Wappentier">Wappentier</button>
+      </div>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary-sheet" onclick="checkAttrTrap()">Auswahl prüfen</button>
+        <button type="button" class="btn-secondary-sheet" onclick="resetAttrTrap()">Auswahl leeren</button>
+      </div>
+
+      <div class="feedback-box" id="attrFeedback"></div>
+
+      <h3 style="font-size: 1.12rem; color: var(--ink-blue); margin-top: 1.65rem; margin-bottom: 0.6rem;">
+        Unsere verbindliche Attribut-Liste für Hogwarts
+      </h3>
+      <p style="font-size: 0.95rem; color: var(--ink-muted); margin-bottom: 0.75rem;">
+        Wir halten die Attribute bewusst kompakt (3 bis 4 pro Entitätstyp) und trennen <code>Vorname</code> und <code>Nachname</code> bereits sauber voneinander (atomare Werte für die spätere Datenbank):
+      </p>
+
+      <div class="table-responsive">
+        <table class="sheet-calc-table" style="text-align: left;">
+          <thead>
+            <tr>
+              <th>Entitätstyp</th>
+              <th>Attribute (<span class="pk-underline">unterstrichen</span> = Primärschlüssel)</th>
+              <th>Beispiel-Entität (Ausprägung)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Schueler</strong></td>
+              <td><span class="pk-underline">SchuelerID</span>, Vorname, Nachname, Jahrgang</td>
+              <td><code>105</code>, Jnell, Besenbruch, 5</td>
+            </tr>
+            <tr>
+              <td><strong>Haus</strong></td>
+              <td><span class="pk-underline">Hausname</span>, Wappentier, Hauspunkte</td>
+              <td><code>Gryffindor</code>, Löwe, 340</td>
+            </tr>
+            <tr>
+              <td><strong>Lehrer</strong></td>
+              <td><span class="pk-underline">LehrerID</span>, Vorname, Nachname, Gehalt</td>
+              <td><code>4</code>, Diva, Sagherin, 420</td>
+            </tr>
+            <tr>
+              <td><strong>Kurs</strong></td>
+              <td><span class="pk-underline">KursID</span>, Bezeichnung, Raum, Wochenstunden</td>
+              <td><code>K02</code>, Zaubertränke, Kerker, 3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Karte 3: Primärschlüssel (Das Doppelgänger-Problem) -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">3</span>
+        <span>Das Doppelgänger-Problem: Warum brauchen wir Primärschlüssel?</span>
+        <span class="phase-badge">Schlüsselkonzept</span>
+      </div>
+
+      <p>
+        In einer Datenbank muss jedes einzelne Objekt <strong>zweifelsfrei wiedergefunden</strong> werden können. Ein Attribut (oder eine Kombination von Attributen), dessen Wert in der gesamten Tabelle garantiert einmalig vorkommt, heißt <span class="highlighter">Primärschlüssel</span> (engl. <em>Primary Key</em>) und wird im ER-Diagramm <strong>unterstrichen</strong>.
+      </p>
+
+      <div class="note-columns">
+        <div class="notebook-column col-blue">
+          <div class="col-title">Künstlicher Schlüssel (ID)</div>
+          <p class="col-description">
+            Wenn natürliche Eigenschaften nicht eindeutig sind, vergeben wir eine künstliche Kennnummer (z. B. <code>SchuelerID</code>, <code>LehrerID</code>, <code>KursID</code>).
+          </p>
+          <ul class="rule-list">
+            <li>Bei <strong>Tom Riddle</strong> und einem zweiten Schüler <strong>Tom</strong> reicht der <code>Vorname</code> nicht.</li>
+            <li>Bei <strong>Ron Weasley</strong> und <strong>Ginny Weasley</strong> ist der <code>Nachname</code> identisch.</li>
+            <li>Eine ID ändert sich nie – auch wenn jemand heiratet oder seinen Namen ändert.</li>
+          </ul>
+        </div>
+
+        <div class="notebook-column col-purple">
+          <div class="col-title">Natürlicher Schlüssel</div>
+          <p class="col-description">
+            Manchmal bringt ein Entitätstyp von Natur aus eine garantiert eindeutige Eigenschaft mit – wie bei <code>Haus</code> der <code>Hausname</code>.
+          </p>
+          <ul class="rule-list">
+            <li>In Hogwarts gibt es jedes der vier Häuser (<em>Gryffindor, Slytherin, Hufflepuff, Ravenclaw</em>) nur genau einmal.</li>
+            <li>Der <code>Hausname</code> reicht daher als eindeutiger Primärschlüssel aus.</li>
+            <li><em>Hinweis:</em> In sehr großen Systemen nutzt man oft trotzdem eine <code>HausID</code> – beides ist fachlich korrekt.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <div class="qa-question">Frage 1: Warum verwenden wir bei <code>Kurs</code> eine <code>KursID</code> statt einfach die <code>Bezeichnung</code> als Primärschlüssel zu unterstreichen?</div>
+        <button type="button" class="btn-secondary-sheet" onclick="toggleAnswer('ans1', this)">Antwort &amp; Erklärung aufdecken</button>
+        <div class="qa-answer" id="ans1">
+          Das Fach <em>„Zaubertränke“</em> findet in Hogwarts nicht nur einmal statt, sondern z. B. für Jahrgang 1, Jahrgang 5 und Jahrgang 7 (oder in zwei Parallelkursen). Würde man <code>Bezeichnung</code> als Primärschlüssel wählen, dürfte es „Zaubertränke“ nur ein einziges Mal geben. Mit einer <code>KursID</code> (z. B. <code>K01</code>, <code>K02</code>) lassen sich mehrere Kurse desselben Fachs eindeutig unterscheiden.
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <div class="qa-question">Frage 2: Warum ist bei <code>Schueler</code> selbst die Kombination aus <code>Vorname</code> und <code>Nachname</code> kein sicherer Primärschlüssel?</div>
+        <button type="button" class="btn-secondary-sheet" onclick="toggleAnswer('ans2', this)">Antwort &amp; Erklärung aufdecken</button>
+        <div class="qa-answer" id="ans2">
+          Zwei verschiedene Schüler könnten zufällig denselben Vor- und Nachnamen tragen (z. B. zwei „Tom Müller“ in unterschiedlichen Jahrgängen). Ein Primärschlüssel muss aber <strong>garantiert eindeutig</strong> sein – ohne Ausnahme. Eine automatisch vergebene <code>SchuelerID</code> löst dieses Problem zuverlässig.
+        </div>
+      </div>
+    </section>
+
+    <!-- Karte 4: Beziehungen & wachsendes ER-Diagramm -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">4</span>
+        <span>Beziehungen (Relationen): Die 4 Bausteine verbinden</span>
+        <span class="phase-badge">Live-Aufbau</span>
+      </div>
+
+      <p>
+        Bisher stehen unsere vier Entitätstypen isoliert nebeneinander. Erst durch <span class="highlighter">Beziehungen</span> (engl. <em>Relationships</em>, dargestellt als <strong>Raute</strong> mit einem Verb) entsteht ein vernetztes Modell unserer Miniwelt.
+      </p>
+
+      <div class="comment-notebook-banner">
+        <strong>Impuls im Unterricht (5 Min. Tandem):</strong> Formuliere zuerst selbst im Heft vier knappe Sätze aus Hogwarts, die immer zwei unserer Rechtecke (<code>Schueler</code>, <code>Haus</code>, <code>Lehrer</code>, <code>Kurs</code>) mit einem Verb verknüpfen – und vergleiche danach mit den Ausbaustufen unten.
+      </div>
+
+      <div class="rel-sentence-grid">
+        <div class="rel-sentence-card">
+          <strong>1.</strong> Ein <strong>Schueler</strong> <span class="rel-verb">gehört zu</span> einem <strong>Haus</strong>.
+        </div>
+        <div class="rel-sentence-card">
+          <strong>2.</strong> Ein <strong>Lehrer</strong> <span class="rel-verb">leitet</span> ein <strong>Haus</strong> (als Hauslehrer).
+        </div>
+        <div class="rel-sentence-card">
+          <strong>3.</strong> Ein <strong>Schueler</strong> <span class="rel-verb">besucht</span> einen <strong>Kurs</strong>.
+        </div>
+        <div class="rel-sentence-card">
+          <strong>4.</strong> Ein <strong>Lehrer</strong> <span class="rel-verb">unterrichtet</span> einen <strong>Kurs</strong>.
+        </div>
+      </div>
+
+      <!-- Stufen-Schalter für das wachsende ER-Diagramm -->
+      <div class="stage-switcher" role="tablist" aria-label="Ausbaustufen des ER-Diagramms">
+        <button type="button" class="stage-btn active" onclick="setErStage(1, this)">Stufe 1: Entitätstypen</button>
+        <button type="button" class="stage-btn" onclick="setErStage(2, this)">Stufe 2: + Attribute &amp; Schlüssel</button>
+        <button type="button" class="stage-btn" onclick="setErStage(3, this)">Stufe 3: + Beziehungen (Rauten)</button>
+      </div>
+
+      <!-- Interaktives Tafelbild-SVG in 3 Ausbaustufen -->
+      <div class="svg-stage-box">
+        <svg viewBox="0 0 880 470" width="880" height="470" xmlns="http://www.w3.org/2000/svg" font-family="Calibri, Segoe UI, Arial, sans-serif">
+
+          <!-- ========== EBENE 3: BEZIEHUNGEN (RAUTEN & KANTEN) ========== -->
+          <g id="er-layer-relations" style="display:none;">
+            <!-- Kante Schueler <-> gehoert zu <-> Haus -->
+            <line x1="255" y1="135" x2="368" y2="135" stroke="#1e3a8a" stroke-width="2.2"/>
+            <line x1="512" y1="135" x2="625" y2="135" stroke="#1e3a8a" stroke-width="2.2"/>
+            <polygon points="440,103 512,135 440,167 368,135" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+            <text x="440" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">gehört zu</text>
+
+            <!-- Kante Schueler <-> besucht <-> Kurs -->
+            <line x1="185" y1="163" x2="185" y2="213" stroke="#1e3a8a" stroke-width="2.2"/>
+            <line x1="185" y1="277" x2="185" y2="327" stroke="#1e3a8a" stroke-width="2.2"/>
+            <polygon points="185,213 255,245 185,277 115,245" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+            <text x="185" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">besucht</text>
+
+            <!-- Kante Haus <-> leitet <-> Lehrer -->
+            <line x1="695" y1="163" x2="695" y2="213" stroke="#1e3a8a" stroke-width="2.2"/>
+            <line x1="695" y1="277" x2="695" y2="327" stroke="#1e3a8a" stroke-width="2.2"/>
+            <polygon points="695,213 765,245 695,277 625,245" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+            <text x="695" y="249" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">leitet</text>
+
+            <!-- Kante Kurs <-> unterrichtet <-> Lehrer -->
+            <line x1="255" y1="355" x2="365" y2="355" stroke="#1e3a8a" stroke-width="2.2"/>
+            <line x1="515" y1="355" x2="625" y2="355" stroke="#1e3a8a" stroke-width="2.2"/>
+            <polygon points="440,323 515,355 440,387 365,355" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+            <text x="440" y="359" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">unterrichtet</text>
+          </g>
+
+          <!-- ========== EBENE 2: ATTRIBUTE & PRIMÄRSCHLÜSSEL ========== -->
+          <g id="er-layer-attributes" style="display:none;">
+            <!-- Schueler-Attribute (oben links) -->
+            <line x1="150" y1="107" x2="90" y2="48" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="185" y1="107" x2="210" y2="45" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="115" y1="125" x2="68" y2="115" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="115" y1="148" x2="68" y2="178" stroke="#64748b" stroke-width="1.6"/>
+
+            <ellipse cx="82" cy="40" rx="56" ry="18" fill="#f8fbff" stroke="#1e3a8a" stroke-width="1.8"/>
+            <text x="82" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a" text-decoration="underline">SchuelerID</text>
+
+            <ellipse cx="218" cy="40" rx="50" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="218" y="44" text-anchor="middle" font-size="12.5" fill="#111827">Vorname</text>
+
+            <ellipse cx="56" cy="112" rx="50" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="56" y="116" text-anchor="middle" font-size="12.5" fill="#111827">Nachname</text>
+
+            <ellipse cx="56" cy="182" rx="48" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="56" y="186" text-anchor="middle" font-size="12.5" fill="#111827">Jahrgang</text>
+
+            <!-- Haus-Attribute (oben rechts) -->
+            <line x1="670" y1="107" x2="650" y2="48" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="720" y1="107" x2="795" y2="48" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="765" y1="135" x2="815" y2="135" stroke="#64748b" stroke-width="1.6"/>
+
+            <ellipse cx="645" cy="40" rx="55" ry="18" fill="#f8fbff" stroke="#1e3a8a" stroke-width="1.8"/>
+            <text x="645" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a" text-decoration="underline">Hausname</text>
+
+            <ellipse cx="798" cy="40" rx="58" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="798" y="44" text-anchor="middle" font-size="12.5" fill="#111827">Wappentier</text>
+
+            <ellipse cx="820" cy="135" rx="54" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="820" y="139" text-anchor="middle" font-size="12.5" fill="#111827">Hauspunkte</text>
+
+            <!-- Kurs-Attribute (unten links) -->
+            <line x1="115" y1="340" x2="68" y2="305" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="115" y1="365" x2="68" y2="375" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="150" y1="383" x2="108" y2="435" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="215" y1="383" x2="245" y2="435" stroke="#64748b" stroke-width="1.6"/>
+
+            <ellipse cx="56" cy="300" rx="46" ry="18" fill="#f8fbff" stroke="#1e3a8a" stroke-width="1.8"/>
+            <text x="56" y="304" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a" text-decoration="underline">KursID</text>
+
+            <ellipse cx="56" cy="378" rx="52" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="56" y="382" text-anchor="middle" font-size="12.5" fill="#111827">Bezeichnung</text>
+
+            <ellipse cx="96" cy="442" rx="42" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="96" y="446" text-anchor="middle" font-size="12.5" fill="#111827">Raum</text>
+
+            <ellipse cx="250" cy="442" rx="64" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="250" y="446" text-anchor="middle" font-size="12.5" fill="#111827">Wochenstunden</text>
+
+            <!-- Lehrer-Attribute (unten rechts) -->
+            <line x1="765" y1="340" x2="812" y2="312" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="765" y1="368" x2="812" y2="378" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="665" y1="383" x2="635" y2="435" stroke="#64748b" stroke-width="1.6"/>
+            <line x1="730" y1="383" x2="770" y2="435" stroke="#64748b" stroke-width="1.6"/>
+
+            <ellipse cx="822" cy="306" rx="48" ry="18" fill="#f8fbff" stroke="#1e3a8a" stroke-width="1.8"/>
+            <text x="822" y="310" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a" text-decoration="underline">LehrerID</text>
+
+            <ellipse cx="822" cy="382" rx="48" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="822" y="386" text-anchor="middle" font-size="12.5" fill="#111827">Vorname</text>
+
+            <ellipse cx="630" cy="442" rx="52" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="630" y="446" text-anchor="middle" font-size="12.5" fill="#111827">Nachname</text>
+
+            <ellipse cx="775" cy="442" rx="44" ry="18" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+            <text x="775" y="446" text-anchor="middle" font-size="12.5" fill="#111827">Gehalt</text>
+          </g>
+
+          <!-- ========== EBENE 1: ENTITÄTSTYPEN (RECHTECKE) ========== -->
+          <g id="er-layer-entities">
+            <!-- Schueler -->
+            <rect x="115" y="107" width="140" height="56" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/>
+            <text x="185" y="141" text-anchor="middle" font-size="18" font-weight="700" fill="#1e3a8a">Schueler</text>
+
+            <!-- Haus -->
+            <rect x="625" y="107" width="140" height="56" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/>
+            <text x="695" y="141" text-anchor="middle" font-size="18" font-weight="700" fill="#1e3a8a">Haus</text>
+
+            <!-- Kurs -->
+            <rect x="115" y="327" width="140" height="56" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/>
+            <text x="185" y="361" text-anchor="middle" font-size="18" font-weight="700" fill="#1e3a8a">Kurs</text>
+
+            <!-- Lehrer -->
+            <rect x="625" y="327" width="140" height="56" rx="5" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2.5"/>
+            <text x="695" y="361" text-anchor="middle" font-size="18" font-weight="700" fill="#1e3a8a">Lehrer</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="stage-caption" id="stageCaption">
+        <strong>Stufe 1 – Die vier Entitätstypen:</strong> Aus unseren vier Tafelbild-Kästen werden vier Rechtecke im ER-Diagramm. Die konkreten Namen (Harry Potter, Diva Sagherin, Gryffindor, …) stehen hier nicht mehr – wir modellieren die allgemeine Struktur.
+      </div>
+
+      <div class="qa-box" style="margin-top: 1.25rem;">
+        <div class="qa-question">Q1-Denkfrage: Warum zeichnen wir keine direkte Beziehung „Schueler — hat Unterricht bei — Lehrer“ quer durch das Diagramm?</div>
+        <button type="button" class="btn-secondary-sheet" onclick="toggleAnswer('ans3', this)">Antwort &amp; Erklärung aufdecken</button>
+        <div class="qa-answer" id="ans3">
+          Diese Information ist bereits <strong>indirekt über <code>Kurs</code> ableitbar</strong>: Wenn wir wissen, welche Kurse Hermine besucht und welcher Lehrer welchen Kurs unterrichtet, wissen wir automatisch auch, welche Lehrer Hermine hat. Eine zusätzliche direkte Verbindung wäre <strong>redundant</strong> und könnte bei einem Lehrerwechsel wieder zu Widersprüchen führen!
+        </div>
+      </div>
+    </section>
+
+    <!-- Karte 5: Merkheft-Sicherung & Übergang zu Seite 3 -->
+    <section class="sheet-card">
+      <div class="task-title">
+        <span class="task-number">5</span>
+        <span>Merkheft-Sicherung: Grundelemente des ER-Diagramms</span>
+        <span class="phase-badge">Sicherung</span>
+      </div>
+
+      <div class="merke-box">
+        <span class="merke-tag">MERKE</span>
+        <div class="merke-title">Bausteine eines Entity-Relationship-Diagramms (ERD)</div>
+        <div class="merke-content">
+          <ul class="merke-list">
+            <li><strong>Entität vs. Entitätstyp:</strong> Eine <em>Entität</em> ist ein konkretes Einzelobjekt (z. B. <em>Hermine Granger</em>). Ein <strong>Entitätstyp</strong> fasst gleichartige Entitäten zusammen und wird im Diagramm als <strong>Rechteck</strong> gezeichnet (z. B. <code>Schueler</code>).</li>
+            <li><strong>Attribut:</strong> Eine Eigenschaft eines Entitätstyps, dargestellt als <strong>Oval</strong> (z. B. <code>Vorname</code>, <code>Hauspunkte</code>). Verweise auf andere Entitätstypen werden <strong>nicht</strong> als Attribut eingetragen!</li>
+            <li><strong>Primärschlüssel:</strong> Ein <strong>unterstrichenes</strong> Attribut, das jede einzelne Entität eindeutig identifiziert – entweder künstlich (<code>SchuelerID</code>, <code>LehrerID</code>, <code>KursID</code>) oder natürlich (<code>Hausname</code>).</li>
+            <li><strong>Beziehung (Relation):</strong> Verknüpft Entitätstypen über eine <strong>Raute</strong> mit einem beschreibenden Verb (z. B. <code>gehört zu</code>, <code>leitet</code>, <code>besucht</code>, <code>unterrichtet</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="future-note">
+        <strong>Nächster Schritt im Unterricht:</strong> Noch fehlt ein entscheidender Teil in unserem Bauplan – darf ein Schüler in zwei Häusern sein? Muss jeder Lehrer ein Haus leiten? Das legen wir im nächsten Schritt mit <strong>[min,max]-Kardinalitäten</strong> fest.
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. INTERAKTIVER SORTIER-CHECK (ENTITÄTSTYP / ENTITÄT / ATTRIBUT)
+    // =========================================================================
+    const sortItemsData = [
+      {
+        term: "Zauberschüler",
+        answer: "typ",
+        explain: "Richtig! „Zauberschüler“ (Schueler) ist der allgemeine Oberbegriff für eine ganze Gruppe gleichartiger Objekte → Entitätstyp (Rechteck)."
+      },
+      {
+        term: "Hermine Granger",
+        answer: "entitaet",
+        explain: "Richtig! Hermine Granger ist eine konkrete Einzelperson (Ausprägung) vom Typ Schueler → Entität."
+      },
+      {
+        term: "Hauspunkte",
+        answer: "attribut",
+        explain: "Richtig! „Hauspunkte“ beschreibt eine Eigenschaft des Entitätstyps Haus → Attribut (Oval)."
+      },
+      {
+        term: "Diva Sagherin",
+        answer: "entitaet",
+        explain: "Richtig! Diva Sagherin ist eine konkrete Lehrkraft vom Typ Lehrer → Entität."
+      },
+      {
+        term: "Kurs",
+        answer: "typ",
+        explain: "Richtig! „Kurs“ fasst alle Fächer wie VgddK, Zaubertränke oder Besenfliegen zusammen → Entitätstyp (Rechteck)."
+      },
+      {
+        term: "340 (Punkte)",
+        answer: "attribut",
+        explain: "Richtig! 340 ist ein konkreter Attributwert für die Eigenschaft „Hauspunkte“."
+      },
+      {
+        term: "Gryffindor",
+        answer: "entitaet",
+        explain: "Richtig! Gryffindor ist eines der vier konkreten Häuser (Ausprägung des Entitätstyps Haus) → Entität."
+      },
+      {
+        term: "Raum",
+        answer: "attribut",
+        explain: "Richtig! „Raum“ (z. B. Kerker oder Nordturm) ist eine Eigenschaft des Entitätstyps Kurs → Attribut (Oval)."
+      }
+    ];
+
+    const categoryLabels = {
+      typ: "Entitätstyp",
+      entitaet: "Entität (Ausprägung)",
+      attribut: "Attribut / Wert"
+    };
+
+    const userSortState = new Array(sortItemsData.length).fill(null);
+
+    function renderSortCheck() {
+      const grid = document.getElementById("sortGrid");
+      grid.innerHTML = "";
+      let correctCount = 0;
+
+      sortItemsData.forEach((item, idx) => {
+        const chosen = userSortState[idx];
+        const isCorrect = chosen === item.answer;
+        if (isCorrect) correctCount++;
+
+        const card = document.createElement("div");
+        card.className = "sort-item";
+        if (chosen !== null) {
+          card.classList.add(isCorrect ? "state-correct" : "state-wrong");
+        }
+
+        const termEl = document.createElement("div");
+        termEl.className = "sort-term";
+        termEl.textContent = (idx + 1) + ". " + item.term;
+        card.appendChild(termEl);
+
+        const btnRow = document.createElement("div");
+        btnRow.className = "sort-btn-row";
+
+        Object.keys(categoryLabels).forEach(catKey => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = categoryLabels[catKey];
+          if (chosen === catKey) {
+            btn.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+          }
+          btn.onclick = () => {
+            userSortState[idx] = catKey;
+            renderSortCheck();
+          };
+          btnRow.appendChild(btn);
+        });
+        card.appendChild(btnRow);
+
+        const fb = document.createElement("div");
+        fb.className = "sort-feedback" + (chosen !== null ? " visible" : "");
+        if (chosen !== null) {
+          if (isCorrect) {
+            fb.textContent = item.explain;
+          } else {
+            fb.textContent = "Noch nicht ganz – überlege: Ist „" + item.term + "“ ein allgemeiner Oberbegriff, ein einzelnes konkretes Objekt oder eine Eigenschaft/Zahl?";
+          }
+        }
+        card.appendChild(fb);
+        grid.appendChild(card);
+      });
+
+      const scoreText = document.getElementById("sortScoreText");
+      if (correctCount === sortItemsData.length) {
+        scoreText.textContent = "Alle 8 Begriffe sicher zugeordnet!";
+      } else {
+        scoreText.textContent = "Fortschritt: " + correctCount + " von " + sortItemsData.length + " Begriffen richtig zugeordnet";
+      }
+    }
+
+    function resetSortCheck() {
+      userSortState.fill(null);
+      renderSortCheck();
+    }
+
+    // =========================================================================
+    // 2. ATTRIBUT-FALLE (SCHUELER)
+    // =========================================================================
+    const correctAttrs = new Set(["SchuelerID", "Vorname", "Nachname", "Jahrgang"]);
+    const selectedAttrs = new Set();
+
+    document.querySelectorAll("#attrChipPool .attr-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.attr;
+        chip.classList.remove("eval-ok", "eval-trap", "eval-missed");
+        if (selectedAttrs.has(key)) {
+          selectedAttrs.delete(key);
+          chip.classList.remove("active");
+        } else {
+          selectedAttrs.add(key);
+          chip.classList.add("active");
+        }
+      });
+    });
+
+    function checkAttrTrap() {
+      const fb = document.getElementById("attrFeedback");
+      const trapsPicked = [];
+      const missed = [];
+
+      document.querySelectorAll("#attrChipPool .attr-chip").forEach(chip => {
+        const key = chip.dataset.attr;
+        chip.classList.remove("active", "eval-ok", "eval-trap", "eval-missed");
+        const isPicked = selectedAttrs.has(key);
+        const shouldPick = correctAttrs.has(key);
+
+        if (isPicked && shouldPick) {
+          chip.classList.add("eval-ok");
+        } else if (isPicked && !shouldPick) {
+          chip.classList.add("eval-trap");
+          trapsPicked.push(key);
+        } else if (!isPicked && shouldPick) {
+          chip.classList.add("eval-missed");
+          missed.push(key);
+        }
+      });
+
+      fb.classList.add("visible");
+      if (trapsPicked.length === 0 && missed.length === 0) {
+        fb.className = "feedback-box visible ok";
+        fb.innerHTML = "<strong>Volltreffer!</strong> <code>SchuelerID</code>, <code>Vorname</code>, <code>Nachname</code> und <code>Jahrgang</code> beschreiben den Schüler direkt. <code>Haus</code> und <code>Kurse</code> sind eigene Entitätstypen (Verknüpfung über Beziehungen!), und <code>Wappentier</code> ist eine Eigenschaft von <code>Haus</code>.";
+      } else {
+        fb.className = "feedback-box visible warn";
+        let html = "<strong>Auswertung deiner Auswahl:</strong><ul style='margin-top:0.45rem; padding-left:1.25rem;'>";
+        if (trapsPicked.includes("Haus")) {
+          html += "<li><strong>Falle „Haus“:</strong> <code>Haus</code> ist ein eigener Entitätstyp (mit eigenen Attributen wie Wappentier &amp; Hauspunkten). Im ER-Diagramm verbinden wir <code>Schueler</code> und <code>Haus</code> über eine <strong>Beziehung</strong>, nicht über ein Attribut!</li>";
+        }
+        if (trapsPicked.includes("Kurse")) {
+          html += "<li><strong>Falle „Kurse“:</strong> Ein Schüler besucht mehrere Kurse – und <code>Kurs</code> ist bereits ein eigener Entitätstyp. Auch das wird über eine Beziehung (<code>besucht</code>) modelliert.</li>";
+        }
+        if (trapsPicked.includes("Wappentier")) {
+          html += "<li><strong>Falle „Wappentier“:</strong> Das Wappentier (Löwe, Schlange, …) gehört zum Entitätstyp <code>Haus</code>, nicht direkt zum einzelnen Schüler.</li>";
+        }
+        if (missed.length > 0) {
+          html += "<li><strong>Noch fehlend (gelb markiert):</strong> " + missed.map(m => "<code>" + m + "</code>").join(", ") + " gehören direkt als Attribute zu <code>Schueler</code>.</li>";
+        }
+        html += "</ul>";
+        fb.innerHTML = html;
+      }
+    }
+
+    function resetAttrTrap() {
+      selectedAttrs.clear();
+      document.querySelectorAll("#attrChipPool .attr-chip").forEach(chip => {
+        chip.className = "attr-chip";
+      });
+      const fb = document.getElementById("attrFeedback");
+      fb.className = "feedback-box";
+      fb.innerHTML = "";
+    }
+
+    // =========================================================================
+    // 3. KLAPP-ANTWORTEN
+    // =========================================================================
+    function toggleAnswer(id, btn) {
+      const box = document.getElementById(id);
+      const open = box.classList.toggle("visible");
+      btn.textContent = open ? "Antwort verbergen" : "Antwort & Erklärung aufdecken";
+    }
+
+    // =========================================================================
+    // 4. WACHSENDES ER-DIAGRAMM (3 STUFEN)
+    // =========================================================================
+    const stageCaptions = {
+      1: "<strong>Stufe 1 – Die vier Entitätstypen:</strong> Aus unseren vier Tafelbild-Kästen werden vier Rechtecke im ER-Diagramm. Die konkreten Namen (Harry Potter, Diva Sagherin, Gryffindor, …) stehen hier nicht mehr – wir modellieren die allgemeine Struktur.",
+      2: "<strong>Stufe 2 – Attribute &amp; Primärschlüssel:</strong> Jeder Entitätstyp erhält seine Eigenschaften als Ovale. Die <u>unterstrichenen</u> Attribute sind die Primärschlüssel, über die jedes Objekt eindeutig identifiziert wird.",
+      3: "<strong>Stufe 3 – Beziehungen (Rauten):</strong> Über die vier Rauten (<code>gehört zu</code>, <code>leitet</code>, <code>besucht</code>, <code>unterrichtet</code>) wird aus vier isolierten Inseln ein vernetztes Hogwarts-Modell. Was noch fehlt, sind die genauen Mengenregeln (Kardinalitäten) auf der nächsten Seite!"
+    };
+
+    function setErStage(stage, clickedBtn) {
+      document.querySelectorAll(".stage-btn").forEach(b => b.classList.remove("active"));
+      clickedBtn.classList.add("active");
+
+      document.getElementById("er-layer-attributes").style.display = stage >= 2 ? "inline" : "none";
+      document.getElementById("er-layer-relations").style.display = stage >= 3 ? "inline" : "none";
+      document.getElementById("stageCaption").innerHTML = stageCaptions[stage];
+    }
+
+    // Initialisieren
+    renderSortCheck();
+  </script>
+
+</body>
+</html>
